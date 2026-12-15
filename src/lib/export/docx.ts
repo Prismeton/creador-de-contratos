@@ -28,6 +28,7 @@ interface DocxExportOptions {
   variables: Record<string, string>;
   pageSize: PageSize;
   includeLegalNotice: boolean;
+  includeCoverPage?: boolean;
   autoClauseNumbers?: boolean;
   logoBuffer?: Buffer | null;
 }
@@ -71,6 +72,76 @@ function extractText(node: TipTapNode): string {
 export async function generateContractDocxBuffer(options: DocxExportOptions): Promise<Buffer> {
   const resolved = substituteVariablesInTipTap(options.content, options.variables);
   const children: Array<Paragraph | Table> = [];
+
+  if (options.includeCoverPage) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 2400, after: 200 },
+        children: [
+          new TextRun({
+            text: options.companyName.toUpperCase(),
+            size: 20,
+            color: "64748b",
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 400, after: 240 },
+        children: [
+          new TextRun({
+            text: options.title,
+            bold: true,
+            size: 48,
+          }),
+        ],
+      })
+    );
+    if (options.variables.portada_subtitulo) {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 600 },
+          children: [
+            new TextRun({
+              text: options.variables.portada_subtitulo,
+              size: 26,
+              color: "475569",
+            }),
+          ],
+        })
+      );
+    }
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 2000, after: 120 },
+        children: [
+          new TextRun({
+            text: `Preparado para: ${
+              options.variables.cliente_empresa ||
+              options.variables.cliente_nombre ||
+              "Cliente"
+            }`,
+            bold: true,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: `${options.companyName}${
+              options.variables.fecha_actual ? ` · ${options.variables.fecha_actual}` : ""
+            }`,
+            color: "64748b",
+          }),
+        ],
+      }),
+      new Paragraph({ children: [new PageBreak()] })
+    );
+  }
 
   if (options.logoBuffer) {
     children.push(

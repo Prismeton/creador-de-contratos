@@ -159,6 +159,7 @@ export async function POST(
         pageSize: loaded.contract.page_size,
         theme: loaded.contract.theme,
         includeLegalNotice: loaded.contract.include_legal_notice,
+        includeCoverPage: Boolean(loaded.contract.optional_sections?.cover_page),
         logoBuffer: loaded.logoBuffer,
         accentColor: loaded.profile?.brand_settings?.accentColor,
         documentHash,

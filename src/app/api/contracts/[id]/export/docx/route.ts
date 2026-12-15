@@ -24,6 +24,7 @@ export async function GET(
       variables: contract.variables_values ?? {},
       pageSize: contract.page_size,
       includeLegalNotice: contract.include_legal_notice,
+      includeCoverPage: Boolean(contract.optional_sections?.cover_page),
       logoBuffer,
     });
 

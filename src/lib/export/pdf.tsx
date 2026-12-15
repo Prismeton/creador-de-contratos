@@ -31,6 +31,7 @@ interface PdfExportOptions {
   pageSize: PageSize;
   theme: ContractTheme;
   includeLegalNotice: boolean;
+  includeCoverPage?: boolean;
   autoClauseNumbers?: boolean;
   logoBuffer?: Buffer | null;
   accentColor?: string;
@@ -359,6 +360,97 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
   const docElement = (
     <Document title={options.title} author={options.companyName}>
+      {options.includeCoverPage && (
+        <Page
+          size={options.pageSize}
+          style={[styles.page, { justifyContent: "space-between" }]}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderBottomWidth: 1,
+              borderBottomColor: "#e2e8f0",
+              paddingBottom: 12,
+            }}
+          >
+            <Text style={{ fontSize: 9, letterSpacing: 1.5, color: "#64748b" }}>
+              {options.companyName.toUpperCase()}
+            </Text>
+            {options.logoBuffer && (
+              // eslint-disable-next-line jsx-a11y/alt-text
+              <Image src={bufferToImageSrc(options.logoBuffer)} style={styles.logo} />
+            )}
+          </View>
+
+          <View style={{ alignItems: "center", paddingHorizontal: 20 }}>
+            <Text
+              style={{
+                fontSize: 9,
+                letterSpacing: 2,
+                color: "#94a3b8",
+                marginBottom: 10,
+              }}
+            >
+              DOCUMENTO CONTRACTUAL
+            </Text>
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: "bold",
+                textAlign: "center",
+                color: "#0f172a",
+              }}
+            >
+              {options.title}
+            </Text>
+            {options.variables.portada_subtitulo ? (
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: "#475569",
+                  textAlign: "center",
+                  marginTop: 10,
+                }}
+              >
+                {options.variables.portada_subtitulo}
+              </Text>
+            ) : null}
+          </View>
+
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              borderTopWidth: 1,
+              borderTopColor: "#e2e8f0",
+              paddingTop: 14,
+            }}
+          >
+            <View>
+              <Text style={{ fontSize: 8, color: "#94a3b8" }}>PREPARADO PARA</Text>
+              <Text style={{ fontSize: 10, fontWeight: "bold", marginTop: 2 }}>
+                {options.variables.cliente_empresa ||
+                  options.variables.cliente_nombre ||
+                  "Cliente"}
+              </Text>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <Text style={{ fontSize: 8, color: "#94a3b8" }}>EMITIDO POR</Text>
+              <Text style={{ fontSize: 10, fontWeight: "bold", marginTop: 2 }}>
+                {options.companyName}
+              </Text>
+              {options.variables.fecha_actual ? (
+                <Text style={{ fontSize: 8.5, color: "#64748b", marginTop: 2 }}>
+                  {options.variables.fecha_actual}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        </Page>
+      )}
+
       <Page size={options.pageSize} style={styles.page}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
           <View>

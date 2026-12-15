@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Building2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "./ThemeProvider";
@@ -25,11 +26,12 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Contratos", icon: FileText, exact: true },
   { href: "/contracts/new", label: "Nuevo contrato", icon: PlusCircle },
   { href: "/templates", label: "Plantillas", icon: LayoutTemplate },
+  { href: "/", label: "Contratos", icon: FileText, exact: true },
   { href: "/clients", label: "Clientes", icon: Users },
-  { href: "/settings", label: "Perfil y Ajustes", icon: Settings },
+  { href: "/profile", label: "Perfil", icon: Building2 },
+  { href: "/settings", label: "Ajustes", icon: Settings },
 ];
 
 export function AdminShell({ userEmail, children }: AdminShellProps) {
@@ -77,8 +79,8 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
 
   return (
     <div className="flex min-h-screen bg-neutral-50 dark:bg-neutral-950">
-      {/* Sidebar escritorio */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:flex">
+      {/* Sidebar escritorio fija al alto de pantalla */}
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex h-14 items-center gap-2.5 border-b border-neutral-200 px-5 dark:border-neutral-800">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
             <ShieldCheck className="h-4 w-4" />

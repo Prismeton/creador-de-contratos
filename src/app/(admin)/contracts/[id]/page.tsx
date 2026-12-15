@@ -368,6 +368,19 @@ export default function ContractWorkspacePage() {
               autoClauseNumbers={autoClauseNumbers}
               onToggleClauseNumbers={() => setAutoClauseNumbers((p) => !p)}
               customVariableKeys={Object.keys(contract.variables_values ?? {})}
+              coverPage={{
+                enabled: Boolean(sections.cover_page),
+                title: contract.title,
+                subtitle: contract.variables_values?.portada_subtitulo,
+                companyName:
+                  contract.variables_values?.empresa_nombre ||
+                  profile?.legal_name ||
+                  "Prismeton",
+                clientName: contract.variables_values?.cliente_nombre,
+                clientCompany: contract.variables_values?.cliente_empresa,
+                dateText: contract.variables_values?.fecha_actual,
+                logoUrl,
+              }}
               onChange={(doc: TipTapDocument) =>
                 scheduleAutoSave({ ...contract, content_json: doc })
               }
@@ -380,6 +393,7 @@ export default function ContractWorkspacePage() {
               pageSize={contract.page_size}
               theme={contract.theme}
               includeLegalNotice={contract.include_legal_notice}
+              includeCoverPage={Boolean(sections.cover_page)}
               autoClauseNumbers={autoClauseNumbers}
               logoUrl={logoUrl}
               brandSettings={profile?.brand_settings}
@@ -387,8 +401,8 @@ export default function ContractWorkspacePage() {
           )}
         </div>
 
-        {/* Panel lateral derecho */}
-        <aside className="space-y-4">
+        {/* Panel lateral derecho (scroll independiente) */}
+        <aside className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pr-1">
           {/* Flujo de firma remota */}
           <SigningFlowPanel
             contract={contract}
@@ -569,6 +583,49 @@ export default function ContractWorkspacePage() {
                 </select>
               </div>
             </div>
+
+            <label className="flex items-center gap-2 pt-1 text-xs text-neutral-700 dark:text-neutral-300">
+              <input
+                type="checkbox"
+                disabled={contract.is_locked}
+                checked={Boolean(sections.cover_page)}
+                onChange={(e) =>
+                  scheduleAutoSave({
+                    ...contract,
+                    optional_sections: {
+                      ...sections,
+                      cover_page: e.target.checked,
+                    },
+                  })
+                }
+                className="rounded border-neutral-300"
+              />
+              Incluir hoja de portada (Página 1)
+            </label>
+
+            {sections.cover_page && (
+              <div>
+                <label className="mb-1 block text-[11px] text-neutral-500">
+                  Subtítulo de portada
+                </label>
+                <input
+                  type="text"
+                  disabled={contract.is_locked}
+                  value={contract.variables_values?.portada_subtitulo ?? ""}
+                  placeholder="Ej. Propuesta y Acuerdo Comercial"
+                  onChange={(e) =>
+                    scheduleAutoSave({
+                      ...contract,
+                      variables_values: {
+                        ...(contract.variables_values ?? {}),
+                        portada_subtitulo: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+                />
+              </div>
+            )}
 
             <label className="flex items-center gap-2 pt-1 text-xs text-neutral-700 dark:text-neutral-300">
               <input

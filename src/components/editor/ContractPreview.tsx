@@ -10,6 +10,7 @@ import {
   type TipTapNode,
 } from "@/types/database";
 import { substituteVariablesInTipTap } from "@/lib/variables/engine";
+import { CoverPageSheet } from "./CoverPageSheet";
 
 interface ContractPreviewProps {
   title: string;
@@ -18,6 +19,7 @@ interface ContractPreviewProps {
   pageSize: PageSize;
   theme: ContractTheme;
   includeLegalNotice: boolean;
+  includeCoverPage?: boolean;
   autoClauseNumbers?: boolean;
   logoUrl?: string | null;
   brandSettings?: BrandSettings;
@@ -96,6 +98,7 @@ export function ContractPreview({
   pageSize,
   theme,
   includeLegalNotice,
+  includeCoverPage = false,
   autoClauseNumbers = true,
   logoUrl,
   brandSettings,
@@ -103,17 +106,30 @@ export function ContractPreview({
   const resolved = substituteVariablesInTipTap(content, variables);
   const accentColor =
     theme === "prismeton"
-      ? brandSettings?.accentColor ?? "#2563eb"
+      ? brandSettings?.accentColor ?? "#171717"
       : theme === "modern"
-      ? "#0284c7"
-      : "#0f172a";
+      ? "#262626"
+      : "#171717";
 
   return (
-    <div className="flex justify-center rounded-xl bg-neutral-200/70 p-4 sm:p-8 dark:bg-neutral-900/60">
+    <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
+      {includeCoverPage && (
+        <CoverPageSheet
+          title={title}
+          subtitle={variables.portada_subtitulo}
+          companyName={variables.empresa_nombre || "Prismeton"}
+          clientName={variables.cliente_nombre}
+          clientCompany={variables.cliente_empresa}
+          dateText={variables.fecha_actual}
+          pageSize={pageSize}
+          logoUrl={logoUrl}
+        />
+      )}
+
       <div
-        className={`flex w-full flex-col justify-between bg-white text-neutral-900 shadow-lg ${
-          pageSize === "A4" ? "max-w-[794px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
-        } px-8 py-10 sm:px-14 sm:py-14`}
+        className={`flex w-full flex-col justify-between border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] ${
+          pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
+        } px-10 py-12 sm:px-16 sm:py-16`}
       >
         <div>
           {/* Encabezado de documento */}

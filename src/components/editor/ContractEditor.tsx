@@ -34,6 +34,18 @@ import type { PageSize, TipTapDocument } from "@/types/database";
 import { STANDARD_VARIABLES } from "@/lib/variables/engine";
 import { VariableExtension } from "./VariableExtension";
 import { PageBreakExtension } from "./PageBreakExtension";
+import { CoverPageSheet } from "./CoverPageSheet";
+
+export interface CoverPageConfig {
+  enabled: boolean;
+  title: string;
+  subtitle?: string;
+  companyName: string;
+  clientName?: string;
+  clientCompany?: string;
+  dateText?: string;
+  logoUrl?: string | null;
+}
 
 interface ContractEditorProps {
   content: TipTapDocument;
@@ -43,6 +55,7 @@ interface ContractEditorProps {
   autoClauseNumbers?: boolean;
   onToggleClauseNumbers?: () => void;
   customVariableKeys?: string[];
+  coverPage?: CoverPageConfig;
 }
 
 export function ContractEditor({
@@ -53,10 +66,15 @@ export function ContractEditor({
   autoClauseNumbers = true,
   onToggleClauseNumbers,
   customVariableKeys = [],
+  coverPage,
 }: ContractEditorProps) {
   const [varMenuOpen, setVarMenuOpen] = useState(false);
   const [varFilter, setVarFilter] = useState("");
   const [newVarName, setNewVarName] = useState("");
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
+  const [pageCount, setPageCount] = useState(1);
+
+  const pageHeightPx = pageSize === "A4" ? 1123 : 1056;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -92,6 +110,17 @@ export function ContractEditor({
       editor.setEditable(editable);
     }
   }, [editor, editable]);
+
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const obs = new ResizeObserver(() => {
+      const h = el.scrollHeight;
+      setPageCount(Math.max(1, Math.ceil(h / pageHeightPx)));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [pageHeightPx]);
 
   if (!editor) {
     return (
@@ -342,13 +371,43 @@ export function ContractEditor({
         </div>
       </div>
 
-      {/* Contenedor tipo hoja A4 / Carta estilo Google Docs */}
-      <div className="flex justify-center rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
+      {/* Contenedor tipo hojas separadas A4 / Carta estilo Google Docs */}
+      <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
+        {coverPage?.enabled && (
+          <CoverPageSheet
+            title={coverPage.title}
+            subtitle={coverPage.subtitle}
+            companyName={coverPage.companyName}
+            clientName={coverPage.clientName}
+            clientCompany={coverPage.clientCompany}
+            dateText={coverPage.dateText}
+            pageSize={pageSize}
+            logoUrl={coverPage.logoUrl}
+          />
+        )}
+
         <div
-          className={`w-full border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all ${
+          ref={sheetRef}
+          className={`relative w-full border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all ${
             pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
           } px-10 py-12 sm:px-16 sm:py-16`}
         >
+          {/* Divisores visuales entre hojas */}
+          {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {
+            const topPx = (idx + 1) * pageHeightPx;
+            const pageNum = idx + 2 + (coverPage?.enabled ? 1 : 0);
+            return (
+              <div
+                key={idx}
+                aria-hidden="true"
+                style={{ top: `${topPx}px` }}
+                className="pointer-events-none absolute -left-px -right-px z-10 flex h-6 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 dark:bg-neutral-950 dark:border-neutral-800"
+              >
+                Página {pageNum}
+              </div>
+            );
+          })}
+
           <EditorContent
             editor={editor}
             className={`contract-prose focus:outline-none [&_.ProseMirror]:min-h-[850px] [&_.ProseMirror]:outline-none ${

@@ -39,6 +39,7 @@ export interface CompanyProfile {
 }
 
 export interface OptionalSections {
+  cover_page?: boolean;
   title: boolean;
   parties: boolean;
   object: boolean;
@@ -53,6 +54,7 @@ export interface OptionalSections {
 }
 
 export const DEFAULT_OPTIONAL_SECTIONS: OptionalSections = {
+  cover_page: false,
   title: true,
   parties: true,
   object: true,

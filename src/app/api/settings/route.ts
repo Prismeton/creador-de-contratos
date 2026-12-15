@@ -4,14 +4,14 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const companyProfileSchema = z.object({
-  legal_name: z.string().min(1, "El nombre legal es obligatorio").max(200),
-  representative_name: z.string().max(200).default(""),
-  tax_id: z.string().max(100).default(""),
-  address: z.string().max(500).default(""),
-  email: z.string().max(200).default(""),
-  phone: z.string().max(100).default(""),
-  website: z.string().max(200).default(""),
-  payment_details: z.string().max(1000).default(""),
+  legal_name: z.string().min(1, "El nombre legal es obligatorio").max(200).optional(),
+  representative_name: z.string().max(200).optional(),
+  tax_id: z.string().max(100).optional(),
+  address: z.string().max(500).optional(),
+  email: z.string().max(200).optional(),
+  phone: z.string().max(100).optional(),
+  website: z.string().max(200).optional(),
+  payment_details: z.string().max(1000).optional(),
   brand_settings: z
     .object({
       primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0f172a"),
@@ -19,8 +19,8 @@ const companyProfileSchema = z.object({
       fontFamily: z.string().max(100).default("Inter"),
     })
     .optional(),
-  default_expiration_days: z.number().int().min(1).max(365).default(14),
-  default_reminder_days: z.number().int().min(1).max(90).default(3),
+  default_expiration_days: z.number().int().min(1).max(365).optional(),
+  default_reminder_days: z.number().int().min(1).max(90).optional(),
 });
 
 export async function GET() {
