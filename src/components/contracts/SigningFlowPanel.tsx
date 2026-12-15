@@ -148,9 +148,9 @@ export function SigningFlowPanel({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-        <PenTool className="h-4 w-4 text-blue-600" />
+    <div className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+        <PenTool className="h-4 w-4 text-neutral-900" />
         Firma Remota y Estados
       </h2>
 
@@ -159,7 +159,7 @@ export function SigningFlowPanel({
           <button
             type="button"
             onClick={() => setAdminSignOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white hover:bg-amber-600"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-bold text-white hover:bg-neutral-800"
           >
             <PenTool className="h-3.5 w-3.5" />
             Firmar como Administrador (Pendiente)
@@ -182,7 +182,7 @@ export function SigningFlowPanel({
         )}
 
         {contract.status === "signed" && (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <div className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2.5 text-xs font-medium text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>Firmado por ambas partes</span>
           </div>
@@ -192,7 +192,7 @@ export function SigningFlowPanel({
           <button
             type="button"
             onClick={handleCancel}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/40"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-neutral-400 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-400 dark:hover:bg-neutral-100"
           >
             <Ban className="h-3.5 w-3.5" /> Cancelar contrato
           </button>
@@ -200,19 +200,19 @@ export function SigningFlowPanel({
       </div>
 
       {/* Historial de eventos */}
-      <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
-        <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase text-slate-500">
+      <div className="border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase text-neutral-500">
           <Clock className="h-3 w-3" /> Historial de estados
         </p>
         <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
           {events.map((ev) => (
             <div
               key={ev.id}
-              className="border-l-2 border-blue-500 pl-2.5 text-[11px]"
+              className="border-l-2 border-neutral-400 pl-2.5 text-[11px]"
             >
-              <p className="font-semibold text-slate-800 dark:text-slate-200">
+              <p className="font-semibold text-neutral-800 dark:text-neutral-200">
                 {ev.to_status} ·{" "}
-                <span className="font-normal text-slate-400">
+                <span className="font-normal text-neutral-400">
                   {new Date(ev.created_at).toLocaleString("es-ES", {
                     day: "2-digit",
                     month: "short",
@@ -222,7 +222,7 @@ export function SigningFlowPanel({
                 </span>
               </p>
               {ev.note && (
-                <p className="text-slate-500 dark:text-slate-400">{ev.note}</p>
+                <p className="text-neutral-500 dark:text-neutral-400">{ev.note}</p>
               )}
             </div>
           ))}
@@ -232,20 +232,20 @@ export function SigningFlowPanel({
       {/* Modal Enviar enlace */}
       {sendModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-bold">Enviar contrato para firma</h3>
               <button
                 type="button"
                 onClick={() => setSendModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-neutral-400 hover:text-neutral-600"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {missingVariables.length > 0 && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-neutral-300 bg-neutral-100 p-3 text-xs text-neutral-900">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   Aún tienes variables sin rellenar:{" "}
@@ -257,11 +257,11 @@ export function SigningFlowPanel({
             {generatedUrl ? (
               <div className="space-y-3">
                 {emailNotice && (
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-300">
                     {emailNotice}
                   </p>
                 )}
-                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800">
+                <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 dark:border-neutral-700 dark:bg-neutral-800">
                   <input
                     type="text"
                     readOnly
@@ -271,7 +271,7 @@ export function SigningFlowPanel({
                   <button
                     type="button"
                     onClick={() => navigator.clipboard.writeText(generatedUrl)}
-                    className="inline-flex items-center gap-1 rounded bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1 rounded bg-neutral-900 px-2.5 py-1 text-xs font-semibold text-white"
                   >
                     <Copy className="h-3 w-3" /> Copiar
                   </button>
@@ -289,7 +289,7 @@ export function SigningFlowPanel({
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder="cliente@empresa.com"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                    className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                   />
                 </div>
                 <div>
@@ -302,21 +302,21 @@ export function SigningFlowPanel({
                     max={365}
                     value={expirationDays}
                     onChange={(e) => setExpirationDays(Number(e.target.value) || 14)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                    className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setSendModalOpen(false)}
-                    className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium dark:border-slate-700"
+                    className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium dark:border-neutral-700"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
                   >
                     {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Generar enlace y enviar
@@ -333,14 +333,14 @@ export function SigningFlowPanel({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleAdminSign}
-            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold">Completar Firma (Administrador)</h3>
               <button
                 type="button"
                 onClick={() => setAdminSignOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-neutral-400 hover:text-neutral-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -355,12 +355,12 @@ export function SigningFlowPanel({
                 required
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               />
             </div>
 
             {hasDefaultSignature && (
-              <label className="flex items-center gap-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700">
+              <label className="flex items-center gap-2 rounded-lg border border-neutral-200 p-3 text-xs dark:border-neutral-700">
                 <input
                   type="checkbox"
                   checked={useDefaultSig}
@@ -381,14 +381,14 @@ export function SigningFlowPanel({
               <button
                 type="button"
                 onClick={() => setAdminSignOpen(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium dark:border-slate-700"
+                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium dark:border-neutral-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={signingAdmin}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
               >
                 {signingAdmin && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Firmar y Finalizar Contrato

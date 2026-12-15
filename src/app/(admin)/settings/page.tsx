@@ -144,7 +144,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
       </div>
     );
   }
@@ -152,11 +152,11 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <Building2 className="h-6 w-6 text-blue-600" />
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-neutral-900 dark:text-white">
+          <Building2 className="h-6 w-6 text-neutral-900" />
           Perfil de Empresa y Ajustes
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Estos datos alimentan automáticamente las variables globales ({"{{empresa_nombre}}"}, etc.) y el tema Prismeton.
         </p>
       </div>
@@ -165,8 +165,8 @@ export default function SettingsPage() {
         <div
           className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
             feedback.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : "border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              ? "border-neutral-300 bg-neutral-100 text-neutral-900 dark:border-neutral-300 dark:bg-neutral-100 dark:text-neutral-900"
+              : "border-neutral-400 bg-neutral-100 text-red-800 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900"
           }`}
         >
           {feedback.type === "ok" ? (
@@ -180,23 +180,23 @@ export default function SettingsPage() {
 
       {/* Imágenes: Logo y Firma predeterminada */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
             Logo de Prismeton
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
             PNG, JPEG o WebP (máx. 2 MB). Se incluye en PDF y Word.
           </p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-lg border border-dashed border-neutral-300 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logoUrl} alt="Logo" className="max-h-full max-w-full object-contain" />
               ) : (
-                <span className="text-xs text-slate-400">Sin logo</span>
+                <span className="text-xs text-neutral-400">Sin logo</span>
               )}
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800">
               {uploadingKind === "logo" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
@@ -213,15 +213,15 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
             Firma Predeterminada (Admin)
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
             Imagen PNG/JPEG/WebP para firmar contratos rápidamente.
           </p>
           <div className="mt-4 flex items-center gap-4">
-            <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-lg border border-dashed border-neutral-300 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800">
               {signatureUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -230,10 +230,10 @@ export default function SettingsPage() {
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <span className="text-xs text-slate-400">Sin firma</span>
+                <span className="text-xs text-neutral-400">Sin firma</span>
               )}
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800">
               {uploadingKind === "signature" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
@@ -254,11 +254,11 @@ export default function SettingsPage() {
       {/* Formulario de datos legales y de marca */}
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+        className="space-y-5 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Nombre legal de la empresa *
             </label>
             <input
@@ -266,93 +266,93 @@ export default function SettingsPage() {
               required
               value={form.legal_name}
               onChange={(e) => setForm({ ...form, legal_name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Representante legal
             </label>
             <input
               type="text"
               value={form.representative_name}
               onChange={(e) => setForm({ ...form, representative_name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               RFC / NIF / ID Fiscal
             </label>
             <input
               type="text"
               value={form.tax_id}
               onChange={(e) => setForm({ ...form, tax_id: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Correo de contacto
             </label>
             <input
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Teléfono
             </label>
             <input
               type="text"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Sitio web
             </label>
             <input
               type="text"
               value={form.website}
               onChange={(e) => setForm({ ...form, website: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
             Dirección fiscal / comercial
           </label>
           <input
             type="text"
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
             Datos de cuenta de pago (CLABE, IBAN, Banco, PayPal, etc.)
           </label>
           <textarea
             rows={2}
             value={form.payment_details}
             onChange={(e) => setForm({ ...form, payment_details: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
           />
         </div>
 
-        <div className="grid gap-4 border-t border-slate-200 pt-4 dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-800 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Color primario (Prismeton)
             </label>
             <input
@@ -364,11 +364,11 @@ export default function SettingsPage() {
                   brand_settings: { ...form.brand_settings, primaryColor: e.target.value },
                 })
               }
-              className="h-9 w-full cursor-pointer rounded border border-slate-300 dark:border-slate-700"
+              className="h-9 w-full cursor-pointer rounded border border-neutral-300 dark:border-neutral-700"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Color acento (Prismeton)
             </label>
             <input
@@ -380,11 +380,11 @@ export default function SettingsPage() {
                   brand_settings: { ...form.brand_settings, accentColor: e.target.value },
                 })
               }
-              className="h-9 w-full cursor-pointer rounded border border-slate-300 dark:border-slate-700"
+              className="h-9 w-full cursor-pointer rounded border border-neutral-300 dark:border-neutral-700"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Expiración de enlace (días)
             </label>
             <input
@@ -395,11 +395,11 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setForm({ ...form, default_expiration_days: Number(e.target.value) || 14 })
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
               Recordatorio cada (días)
             </label>
             <input
@@ -410,7 +410,7 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setForm({ ...form, default_reminder_days: Number(e.target.value) || 3 })
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
         </div>

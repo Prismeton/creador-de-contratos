@@ -95,15 +95,15 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
 
         {renderNav()}
 
-        <div className="border-t border-slate-200 p-4 dark:border-slate-800">
-          <div className="mb-3 truncate text-xs text-slate-500 dark:text-slate-400">
+        <div className="border-t border-neutral-200 p-4 dark:border-neutral-800">
+          <div className="mb-3 truncate text-xs text-neutral-500 dark:text-neutral-400">
             {userEmail}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
               title="Cambiar tema"
             >
               {theme === "light" ? (
@@ -120,7 +120,7 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+              className="flex items-center justify-center rounded-lg border border-neutral-200 p-1.5 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-100 dark:hover:text-neutral-900"
               title="Cerrar sesión"
             >
               <LogOut className="h-4 w-4" />
@@ -132,22 +132,22 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
       {/* Contenedor principal */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Header móvil */}
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-          <span className="text-sm font-bold text-slate-900 dark:text-white">
+        <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden">
+          <span className="text-sm font-bold text-neutral-900 dark:text-white">
             Prismeton Contratos
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
-              className="rounded-lg p-2 text-slate-600 dark:text-slate-300"
+              className="rounded-lg p-2 text-neutral-600 dark:text-neutral-300"
             >
               {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-lg p-2 text-slate-600 dark:text-slate-300"
+              className="rounded-lg p-2 text-neutral-600 dark:text-neutral-300"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -155,13 +155,13 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
         </header>
 
         {mobileOpen && (
-          <div className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:hidden">
+          <div className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:hidden">
             {renderNav()}
-            <div className="border-t border-slate-200 px-4 py-3 dark:border-slate-800">
+            <div className="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 text-sm text-red-600 dark:text-red-400"
+                className="flex w-full items-center gap-2 text-sm text-neutral-900 dark:text-neutral-900"
               >
                 <LogOut className="h-4 w-4" /> Cerrar sesión ({userEmail})
               </button>

@@ -224,14 +224,14 @@ export default function ContractWorkspacePage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
       </div>
     );
   }
 
   if (error || !contract) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+      <div className="mx-auto max-w-xl rounded-xl border border-neutral-400 bg-neutral-100 p-6 text-center text-neutral-900 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900">
         <p className="font-semibold">{error ?? "Contrato no encontrado"}</p>
         <Link href="/" className="mt-4 inline-block text-sm underline">
           Volver al panel
@@ -245,11 +245,11 @@ export default function ContractWorkspacePage() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-4">
       {/* Barra superior */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <Link
             href="/"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             title="Volver"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -259,40 +259,40 @@ export default function ContractWorkspacePage() {
             disabled={contract.is_locked}
             value={contract.title}
             onChange={(e) => scheduleAutoSave({ ...contract, title: e.target.value })}
-            className="min-w-0 flex-1 bg-transparent text-base font-bold text-slate-900 focus:outline-none dark:text-white"
+            className="min-w-0 flex-1 bg-transparent text-base font-bold text-neutral-900 focus:outline-none dark:text-white"
           />
           {!contract.is_locked && (
             <button
               type="button"
               onClick={handleGenerateTitle}
               title="Generar título automático"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800"
             >
               <Wand2 className="h-4 w-4" />
             </button>
           )}
           {contract.is_locked && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-900">
               <Lock className="h-3 w-3" /> Bloqueado
             </span>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-neutral-500 dark:text-neutral-400">
             {saveState === "saving" && "Guardando..."}
             {saveState === "saved" && (
-              <span className="inline-flex items-center gap-1 text-emerald-600">
+              <span className="inline-flex items-center gap-1 text-neutral-900">
                 <Check className="h-3.5 w-3.5" /> Guardado
               </span>
             )}
-            {saveState === "error" && <span className="text-red-500">Error</span>}
+            {saveState === "error" && <span className="text-neutral-900">Error</span>}
           </span>
 
           <button
             type="button"
             onClick={() => setVersionsOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
           >
             <History className="h-3.5 w-3.5" /> v{contract.current_version}
           </button>
@@ -348,7 +348,7 @@ export default function ContractWorkspacePage() {
       </div>
 
       {missingVariables.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-300 bg-neutral-100 px-4 py-2.5 text-xs text-neutral-900 dark:border-neutral-300 dark:bg-neutral-100 dark:text-neutral-900">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             Variables sin rellenar ({missingVariables.length}):{" "}
@@ -408,16 +408,16 @@ export default function ContractWorkspacePage() {
           />
 
           {/* Cliente vinculado */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-              <Users className="h-4 w-4 text-blue-600" />
+          <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+              <Users className="h-4 w-4 text-neutral-900" />
               Cliente vinculado
             </h2>
             <select
               disabled={contract.is_locked}
               value={contract.client_id ?? ""}
               onChange={(e) => handleSelectClient(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
             >
               <option value="">Seleccionar de libreta...</option>
               {clients.map((c) => (
@@ -429,31 +429,31 @@ export default function ContractWorkspacePage() {
           </div>
 
           {/* Variables */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-                <Braces className="h-4 w-4 text-blue-600" />
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+                <Braces className="h-4 w-4 text-neutral-900" />
                 Variables
               </h2>
               <button
                 type="button"
                 disabled={contract.is_locked}
                 onClick={applyCompanyVariables}
-                className="text-[11px] font-medium text-blue-600 hover:underline disabled:opacity-40"
+                className="text-[11px] font-medium text-neutral-900 hover:underline disabled:opacity-40"
               >
                 Cargar perfil
               </button>
             </div>
 
             {usedVariables.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Inserta variables usando el botón <strong>Variable</strong> del editor.
               </p>
             ) : (
               <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
                 {usedVariables.map((key) => (
                   <div key={key}>
-                    <label className="mb-1 block font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    <label className="mb-1 block font-mono text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
                       {`{{${key}}}`}
                     </label>
                     <input
@@ -470,7 +470,7 @@ export default function ContractWorkspacePage() {
                           },
                         })
                       }
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                      className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                     />
                   </div>
                 ))}
@@ -479,22 +479,22 @@ export default function ContractWorkspacePage() {
           </div>
 
           {/* Jurisdicción, idioma y diseño */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-              <Globe className="h-4 w-4 text-blue-600" />
+          <div className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+              <Globe className="h-4 w-4 text-neutral-900" />
               Jurisdicción, Idioma y Diseño
             </h2>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-[11px] text-slate-500">País</label>
+                <label className="mb-1 block text-[11px] text-neutral-500">País</label>
                 <select
                   disabled={contract.is_locked}
                   value={contract.country}
                   onChange={(e) =>
                     scheduleAutoSave({ ...contract, country: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   {SUPPORTED_COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -504,14 +504,14 @@ export default function ContractWorkspacePage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-slate-500">Idioma</label>
+                <label className="mb-1 block text-[11px] text-neutral-500">Idioma</label>
                 <select
                   disabled={contract.is_locked}
                   value={contract.language}
                   onChange={(e) =>
                     scheduleAutoSave({ ...contract, language: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   {SUPPORTED_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -526,7 +526,7 @@ export default function ContractWorkspacePage() {
               <button
                 type="button"
                 onClick={handleApplyJurisdiction}
-                className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300"
+                className="w-full rounded-lg border border-neutral-400 bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900"
               >
                 Actualizar cláusula de jurisdicción
               </button>
@@ -534,7 +534,7 @@ export default function ContractWorkspacePage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-[11px] text-slate-500">Hoja</label>
+                <label className="mb-1 block text-[11px] text-neutral-500">Hoja</label>
                 <select
                   disabled={contract.is_locked}
                   value={contract.page_size}
@@ -544,14 +544,14 @@ export default function ContractWorkspacePage() {
                       page_size: e.target.value as PageSize,
                     })
                   }
-                  className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   <option value="A4">A4</option>
                   <option value="LETTER">Carta</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] text-slate-500">Diseño</label>
+                <label className="mb-1 block text-[11px] text-neutral-500">Diseño</label>
                 <select
                   disabled={contract.is_locked}
                   value={contract.theme}
@@ -561,7 +561,7 @@ export default function ContractWorkspacePage() {
                       theme: e.target.value as ContractTheme,
                     })
                   }
-                  className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   <option value="corporate">Corporativo</option>
                   <option value="modern">Moderno</option>
@@ -570,7 +570,7 @@ export default function ContractWorkspacePage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 pt-1 text-xs text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 pt-1 text-xs text-neutral-700 dark:text-neutral-300">
               <input
                 type="checkbox"
                 disabled={contract.is_locked}
@@ -581,23 +581,23 @@ export default function ContractWorkspacePage() {
                     include_legal_notice: e.target.checked,
                   })
                 }
-                className="rounded border-slate-300"
+                className="rounded border-neutral-300"
               />
               Incluir aviso legal en el pie
             </label>
           </div>
 
           {/* Elementos opcionales del contrato */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-              <SlidersHorizontal className="h-4 w-4 text-blue-600" />
+          <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <h2 className="mb-2.5 flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+              <SlidersHorizontal className="h-4 w-4 text-neutral-900" />
               Elementos opcionales
             </h2>
             <div className="grid grid-cols-1 gap-1.5">
               {OPTIONAL_SECTION_LABELS.map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300"
+                  className="flex items-center justify-between text-xs text-neutral-700 dark:text-neutral-300"
                 >
                   <span>{item.label}</span>
                   <input
@@ -613,14 +613,14 @@ export default function ContractWorkspacePage() {
                         },
                       })
                     }
-                    className="rounded border-slate-300"
+                    className="rounded border-neutral-300"
                   />
                 </label>
               ))}
             </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-100 p-3 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          <div className="flex items-start gap-2 rounded-xl border border-neutral-200 bg-neutral-100 p-3 text-[11px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{LEGAL_NOTICE_TEXT}</span>
           </div>

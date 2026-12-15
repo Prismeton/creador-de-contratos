@@ -118,35 +118,35 @@ export function VersionsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-            <History className="h-5 w-5 text-blue-600" />
+      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
+          <h2 className="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-white">
+            <History className="h-5 w-5 text-neutral-900" />
             Historial de Versiones (Actual: v{contract.current_version})
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:text-slate-600"
+            className="rounded p-1 text-neutral-400 hover:text-neutral-600"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Crear snapshot */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-800/50">
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-800/50">
           <input
             type="text"
             placeholder="Nota del cambio (ej. Ajuste de honorarios)..."
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+            className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
           />
           <button
             type="button"
             disabled={busy}
             onClick={handleSaveSnapshot}
-            className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="rounded-lg bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
           >
             {contract.is_locked
               ? "Crear nueva versión editable"
@@ -156,13 +156,13 @@ export function VersionsModal({
 
         <div className="grid flex-1 overflow-hidden md:grid-cols-[260px_1fr]">
           {/* Lista de versiones */}
-          <div className="overflow-y-auto border-r border-slate-200 p-3 dark:border-slate-800">
+          <div className="overflow-y-auto border-r border-neutral-200 p-3 dark:border-neutral-800">
             {loading ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                <Loader2 className="h-5 w-5 animate-spin text-neutral-900" />
               </div>
             ) : versions.length === 0 ? (
-              <p className="p-3 text-xs text-slate-500">
+              <p className="p-3 text-xs text-neutral-500">
                 No hay versiones guardadas todavía.
               </p>
             ) : (
@@ -174,17 +174,17 @@ export function VersionsModal({
                     onClick={() => setSelectedId(v.id)}
                     className={`w-full rounded-lg border p-2.5 text-left transition-colors ${
                       selectedId === v.id
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40"
-                        : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
+                        ? "border-neutral-400 bg-neutral-100 dark:bg-neutral-100"
+                        : "border-neutral-200 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span>v{v.version_number}</span>
-                      <span className="font-normal text-[10px] text-slate-400">
+                      <span className="font-normal text-[10px] text-neutral-400">
                         {new Date(v.created_at).toLocaleDateString("es-ES")}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-[11px] text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 truncate text-[11px] text-neutral-600 dark:text-neutral-300">
                       {v.change_summary}
                     </p>
                   </button>
@@ -198,8 +198,8 @@ export function VersionsModal({
             {selectedVersion ? (
               <>
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    <GitCompare className="h-4 w-4 text-blue-600" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+                    <GitCompare className="h-4 w-4 text-neutral-900" />
                     Comparando v{selectedVersion.version_number} vs Borrador actual
                   </div>
                   {!contract.is_locked && (
@@ -207,7 +207,7 @@ export function VersionsModal({
                       type="button"
                       disabled={busy}
                       onClick={() => handleRestore(selectedVersion.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Restaurar v
                       {selectedVersion.version_number}
@@ -216,8 +216,8 @@ export function VersionsModal({
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <p className="mb-2 text-[11px] font-bold uppercase text-slate-500">
+                  <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-950">
+                    <p className="mb-2 text-[11px] font-bold uppercase text-neutral-500">
                       v{selectedVersion.version_number} ({selectedVersion.title})
                     </p>
                     <div className="space-y-1.5 text-xs">
@@ -228,8 +228,8 @@ export function VersionsModal({
                             key={i}
                             className={
                               removed
-                                ? "rounded bg-red-100 px-1.5 py-0.5 text-red-800 dark:bg-red-950/50 dark:text-red-300"
-                                : "text-slate-600 dark:text-slate-400"
+                                ? "rounded bg-neutral-100 px-1.5 py-0.5 text-red-800 dark:bg-neutral-100 dark:text-neutral-900"
+                                : "text-neutral-600 dark:text-neutral-400"
                             }
                           >
                             {line}
@@ -239,8 +239,8 @@ export function VersionsModal({
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <p className="mb-2 text-[11px] font-bold uppercase text-slate-500">
+                  <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-950">
+                    <p className="mb-2 text-[11px] font-bold uppercase text-neutral-500">
                       Actual ({contract.title})
                     </p>
                     <div className="space-y-1.5 text-xs">
@@ -251,8 +251,8 @@ export function VersionsModal({
                             key={i}
                             className={
                               added
-                                ? "rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                                : "text-slate-600 dark:text-slate-400"
+                                ? "rounded bg-neutral-100 px-1.5 py-0.5 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900"
+                                : "text-neutral-600 dark:text-neutral-400"
                             }
                           >
                             {line}
@@ -264,7 +264,7 @@ export function VersionsModal({
                 </div>
               </>
             ) : (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-neutral-400">
                 Selecciona una versión de la izquierda para comparar su contenido.
               </p>
             )}

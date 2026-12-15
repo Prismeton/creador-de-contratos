@@ -95,8 +95,8 @@ export function ContractEditor({
 
   if (!editor) {
     return (
-      <div className="flex h-96 items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <span className="text-sm text-slate-400">Cargando editor...</span>
+      <div className="flex h-96 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <span className="text-sm text-neutral-400">Cargando editor...</span>
       </div>
     );
   }
@@ -173,7 +173,7 @@ export function ContractEditor({
           <UnderlineIcon className="h-4 w-4" />
         </ToolbarBtn>
 
-        <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
 
         <ToolbarBtn
           active={editor.isActive("heading", { level: 1 })}
@@ -197,7 +197,7 @@ export function ContractEditor({
           <Heading3 className="h-4 w-4" />
         </ToolbarBtn>
 
-        <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
 
         <ToolbarBtn
           active={editor.isActive("bulletList")}
@@ -214,7 +214,7 @@ export function ContractEditor({
           <ListOrdered className="h-4 w-4" />
         </ToolbarBtn>
 
-        <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
 
         <ToolbarBtn
           active={editor.isActive({ textAlign: "left" })}
@@ -245,7 +245,7 @@ export function ContractEditor({
           <AlignJustify className="h-4 w-4" />
         </ToolbarBtn>
 
-        <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
 
         <ToolbarBtn
           active={editor.isActive("table")}
@@ -272,7 +272,7 @@ export function ContractEditor({
           </ToolbarBtn>
         )}
 
-        <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
 
         {/* Botón e inserción de variables */}
         <div className="relative">

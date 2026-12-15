@@ -126,17 +126,17 @@ export default function NewContractPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <FilePlus className="h-6 w-6 text-blue-600" />
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-neutral-900 dark:text-white">
+          <FilePlus className="h-6 w-6 text-neutral-900" />
           Nuevo Contrato
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Elige crear desde una plantilla/en blanco o redactar automáticamente con IA.
         </p>
       </div>
 
       {/* Selector de modo */}
-      <div className="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex rounded-xl border border-neutral-200 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900">
         <button
           type="button"
           onClick={() => {
@@ -168,7 +168,7 @@ export default function NewContractPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+        <div className="flex items-center gap-2 rounded-lg border border-neutral-400 bg-neutral-100 p-3 text-sm text-neutral-900 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -177,16 +177,16 @@ export default function NewContractPage() {
       {tab === "manual" ? (
         <form
           onSubmit={handleCreateManual}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-4 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
         >
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Plantilla base
             </label>
             <select
               value={templateId}
               onChange={(e) => handleTemplateChange(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             >
               <option value="">Documento en blanco (estándar)</option>
               {templates.map((t) => (
@@ -198,13 +198,13 @@ export default function NewContractPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Cliente (opcional, autocompleta variables)
             </label>
             <select
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             >
               <option value="">Sin cliente seleccionado</option>
               {clients.map((c) => (
@@ -216,7 +216,7 @@ export default function NewContractPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Título del contrato
             </label>
             <input
@@ -224,7 +224,7 @@ export default function NewContractPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3.5 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
 
@@ -234,7 +234,7 @@ export default function NewContractPage() {
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 {SUPPORTED_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -248,7 +248,7 @@ export default function NewContractPage() {
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 {SUPPORTED_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -262,7 +262,7 @@ export default function NewContractPage() {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as PageSize)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 <option value="A4">A4 (Internacional)</option>
                 <option value="LETTER">Carta / Letter (US/MX)</option>
@@ -273,7 +273,7 @@ export default function NewContractPage() {
               <select
                 value={theme}
                 onChange={(e) => setTheme(e.target.value as ContractTheme)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 <option value="corporate">Corporativo</option>
                 <option value="modern">Moderno</option>
@@ -296,10 +296,10 @@ export default function NewContractPage() {
       ) : (
         <form
           onSubmit={handleCreateAI}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-4 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
         >
           {aiStatus && !aiStatus.configured && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+            <div className="flex items-start gap-2.5 rounded-lg border border-neutral-300 bg-neutral-100 p-3.5 text-xs text-neutral-900 dark:border-neutral-300 dark:bg-neutral-100 dark:text-neutral-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <p className="font-semibold">
@@ -320,7 +320,7 @@ export default function NewContractPage() {
               value={aiForm.contractType}
               onChange={(e) => setAiForm({ ...aiForm, contractType: e.target.value })}
               placeholder="Ej. Contrato de producción y edición de video"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
 
@@ -332,7 +332,7 @@ export default function NewContractPage() {
               value={aiForm.parties}
               onChange={(e) => setAiForm({ ...aiForm, parties: e.target.value })}
               placeholder="Ej. Prismeton (prestador) y Acme Studio S.A. (cliente, rep. Laura Méndez)"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
 
@@ -344,7 +344,7 @@ export default function NewContractPage() {
               value={aiForm.object}
               onChange={(e) => setAiForm({ ...aiForm, object: e.target.value })}
               placeholder="Describe detalladamente los servicios, entregables o acuerdo..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
 
@@ -356,7 +356,7 @@ export default function NewContractPage() {
                 value={aiForm.amount}
                 onChange={(e) => setAiForm({ ...aiForm, amount: e.target.value })}
                 placeholder="$2,500 USD"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               />
             </div>
             <div>
@@ -366,7 +366,7 @@ export default function NewContractPage() {
                 value={aiForm.paymentTerms}
                 onChange={(e) => setAiForm({ ...aiForm, paymentTerms: e.target.value })}
                 placeholder="50% anticipo, 50% entrega"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               />
             </div>
             <div>
@@ -376,7 +376,7 @@ export default function NewContractPage() {
                 value={aiForm.deadlines}
                 onChange={(e) => setAiForm({ ...aiForm, deadlines: e.target.value })}
                 placeholder="30 días hábiles"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               />
             </div>
           </div>
@@ -387,7 +387,7 @@ export default function NewContractPage() {
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 {SUPPORTED_COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -401,7 +401,7 @@ export default function NewContractPage() {
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 {SUPPORTED_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -419,7 +419,7 @@ export default function NewContractPage() {
               value={aiForm.notes}
               onChange={(e) => setAiForm({ ...aiForm, notes: e.target.value })}
               placeholder="Ej. Incluir cláusula de no competencia por 6 meses..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
           </div>
 

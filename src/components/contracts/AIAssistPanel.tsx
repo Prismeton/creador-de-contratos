@@ -85,14 +85,14 @@ export function AIAssistPanel({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-        <Sparkles className="h-4 w-4 text-blue-600" />
+    <div className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+        <Sparkles className="h-4 w-4 text-neutral-900" />
         Asistente IA de Cláusulas
       </h2>
 
       {aiStatus && !aiStatus.configured && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="flex items-start gap-2 rounded-lg border border-neutral-300 bg-neutral-100 p-2.5 text-[11px] text-neutral-900 dark:border-neutral-300 dark:bg-neutral-100 dark:text-neutral-900">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             Sin API key para <strong>{aiStatus.provider}</strong>. Configúrala en el servidor para habilitar la IA.
@@ -106,7 +106,7 @@ export function AIAssistPanel({
         value={inputText}
         onChange={(e) => setInputText(e.target.value)}
         placeholder="Pega una cláusula aquí para reescribir, simplificar o traducir (o deja vacío para sugerir cláusulas faltantes)..."
-        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+        className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
       />
 
       <div className="grid grid-cols-2 gap-1.5">
@@ -114,7 +114,7 @@ export function AIAssistPanel({
           type="button"
           disabled={disabled || loading || (aiStatus !== null && !aiStatus.configured)}
           onClick={() => runAssist("rewrite")}
-          className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[11px] font-medium hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
         >
           Reescribir
         </button>
@@ -122,7 +122,7 @@ export function AIAssistPanel({
           type="button"
           disabled={disabled || loading || (aiStatus !== null && !aiStatus.configured)}
           onClick={() => runAssist("simplify")}
-          className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[11px] font-medium hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
         >
           Simplificar
         </button>
@@ -130,7 +130,7 @@ export function AIAssistPanel({
           type="button"
           disabled={disabled || loading || (aiStatus !== null && !aiStatus.configured)}
           onClick={() => runAssist("translate")}
-          className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-medium hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[11px] font-medium hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
         >
           Traducir ({language === "es" ? "EN" : "ES"})
         </button>
@@ -138,24 +138,24 @@ export function AIAssistPanel({
           type="button"
           disabled={disabled || loading || (aiStatus !== null && !aiStatus.configured)}
           onClick={() => runAssist("suggest")}
-          className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300"
+          className="rounded-lg border border-neutral-400 bg-neutral-100 px-2 py-1.5 text-[11px] font-medium text-neutral-900 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900"
         >
           Sugerir cláusulas
         </button>
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
+        <div className="flex items-center gap-2 text-xs text-neutral-500">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-900" />
           Procesando con IA...
         </div>
       )}
 
-      {error && <p className="text-[11px] text-red-600">{error}</p>}
+      {error && <p className="text-[11px] text-neutral-900">{error}</p>}
 
       {result && (
-        <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-950">
-          <p className="max-h-40 overflow-y-auto whitespace-pre-wrap text-[11px] text-slate-700 dark:text-slate-300">
+        <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 dark:border-neutral-700 dark:bg-neutral-950">
+          <p className="max-h-40 overflow-y-auto whitespace-pre-wrap text-[11px] text-neutral-700 dark:text-neutral-300">
             {result}
           </p>
           <div className="flex gap-2">
@@ -163,14 +163,14 @@ export function AIAssistPanel({
               type="button"
               disabled={disabled}
               onClick={() => onInsertText(result)}
-              className="inline-flex flex-1 items-center justify-center gap-1 rounded bg-blue-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded bg-neutral-900 px-2 py-1 text-[11px] font-semibold text-white hover:bg-neutral-800 disabled:opacity-50"
             >
               <PlusCircle className="h-3 w-3" /> Insertar al final
             </button>
             <button
               type="button"
               onClick={() => navigator.clipboard.writeText(result)}
-              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-[11px] dark:border-slate-700"
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 px-2 py-1 text-[11px] dark:border-neutral-700"
             >
               <Copy className="h-3 w-3" /> Copiar
             </button>

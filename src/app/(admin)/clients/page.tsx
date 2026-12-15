@@ -97,11 +97,11 @@ export default function ClientsPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-            <Users className="h-6 w-6 text-blue-600" />
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-neutral-900 dark:text-white">
+            <Users className="h-6 w-6 text-neutral-900" />
             Libreta de Clientes
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Guarda los datos de tus clientes para rellenar automáticamente las variables de cualquier contrato.
           </p>
         </div>
@@ -120,23 +120,23 @@ export default function ClientsPage() {
         placeholder="Buscar por nombre, empresa o correo..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full max-w-md rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+        className="w-full max-w-md rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900"
       />
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form
             onSubmit={handleSave}
-            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 {form.id ? "Editar cliente" : "Nuevo cliente"}
               </h2>
               <button
                 type="button"
                 onClick={() => setForm(null)}
-                className="rounded p-1 text-slate-400 hover:text-slate-600"
+                className="rounded p-1 text-neutral-400 hover:text-neutral-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -150,7 +150,7 @@ export default function ClientsPage() {
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
               <div>
@@ -159,7 +159,7 @@ export default function ClientsPage() {
                   type="text"
                   value={form.company_name}
                   onChange={(e) => setForm({ ...form, company_name: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
               <div>
@@ -168,7 +168,7 @@ export default function ClientsPage() {
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
               <div>
@@ -177,7 +177,7 @@ export default function ClientsPage() {
                   type="text"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
               <div>
@@ -186,7 +186,7 @@ export default function ClientsPage() {
                   type="text"
                   value={form.tax_id}
                   onChange={(e) => setForm({ ...form, tax_id: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
               <div>
@@ -195,7 +195,7 @@ export default function ClientsPage() {
                   type="text"
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
                 />
               </div>
             </div>
@@ -206,7 +206,7 @@ export default function ClientsPage() {
                 rows={2}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               />
             </div>
 
@@ -214,14 +214,14 @@ export default function ClientsPage() {
               <button
                 type="button"
                 onClick={() => setForm(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium dark:border-slate-700"
+                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium dark:border-neutral-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                 Guardar
@@ -233,39 +233,39 @@ export default function ClientsPage() {
 
       {loading ? (
         <div className="flex h-48 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white py-14 text-center dark:border-slate-700 dark:bg-slate-900">
-          <Users className="mx-auto mb-2 h-8 w-8 text-slate-400" />
-          <p className="text-sm text-slate-500">No hay clientes registrados aún.</p>
+        <div className="rounded-xl border border-dashed border-neutral-300 bg-white py-14 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <Users className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
+          <p className="text-sm text-neutral-500">No hay clientes registrados aún.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
             >
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                   {c.name}
                 </h2>
                 {c.company_name && (
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    <Building className="h-3.5 w-3.5 text-slate-400" />
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
+                    <Building className="h-3.5 w-3.5 text-neutral-400" />
                     {c.company_name}
                   </p>
                 )}
                 {c.email && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                    <Mail className="h-3.5 w-3.5 text-slate-400" />
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    <Mail className="h-3.5 w-3.5 text-neutral-400" />
                     {c.email}
                   </p>
                 )}
               </div>
 
-              <div className="mt-4 flex justify-end gap-1 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <div className="mt-4 flex justify-end gap-1 border-t border-neutral-100 pt-3 dark:border-neutral-800">
                 <button
                   type="button"
                   onClick={() =>
@@ -280,7 +280,7 @@ export default function ClientsPage() {
                       notes: c.notes,
                     })
                   }
-                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   title="Editar"
                 >
                   <Edit3 className="h-4 w-4" />
@@ -288,7 +288,7 @@ export default function ClientsPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(c.id)}
-                  className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
                   title="Eliminar"
                 >
                   <Trash2 className="h-4 w-4" />

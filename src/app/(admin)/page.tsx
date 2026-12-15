@@ -36,35 +36,35 @@ interface ContractListItem {
 const STATUS_LABELS: Record<ContractStatus, { label: string; cls: string }> = {
   draft: {
     label: "Borrador",
-    cls: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    cls: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
   },
   sent: {
     label: "Enviado",
-    cls: "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   viewed: {
     label: "Visto",
-    cls: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   client_signed: {
     label: "Pendiente de mi firma",
-    cls: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   signed: {
     label: "Firmado",
-    cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   rejected: {
     label: "Rechazado",
-    cls: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   expired: {
     label: "Expirado",
-    cls: "bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300",
+    cls: "bg-neutral-100 text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900",
   },
   cancelled: {
     label: "Cancelado",
-    cls: "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    cls: "bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400",
   },
 };
 
@@ -161,10 +161,10 @@ export default function ContractsDashboardPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">
             Contratos
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Gestiona borradores, envíos, firmas pendientes, descargas y archivo.
           </p>
         </div>
@@ -178,22 +178,22 @@ export default function ContractsDashboardPage() {
       </div>
 
       {/* Barra de búsqueda y filtros */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
           <input
             type="text"
             placeholder="Buscar por título..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+            className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-9 pr-3 text-xs dark:border-neutral-700 dark:bg-neutral-800"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-800"
         >
           <option value="">Todos los estados</option>
           {Object.entries(STATUS_LABELS).map(([k, v]) => (
@@ -206,7 +206,7 @@ export default function ContractsDashboardPage() {
         <select
           value={clientFilter}
           onChange={(e) => setClientFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-800"
         >
           <option value="">Todos los clientes</option>
           {clients.map((cli) => (
@@ -217,60 +217,60 @@ export default function ContractsDashboardPage() {
         </select>
 
         <div className="flex items-center justify-between gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+          <label className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
             <input
               type="checkbox"
               checked={includeArchived}
               onChange={(e) => setIncludeArchived(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-neutral-300"
             />
             Archivados
           </label>
         </div>
 
         <div className="flex items-center gap-2 lg:col-span-2">
-          <span className="text-[11px] text-slate-500">Desde:</span>
+          <span className="text-[11px] text-neutral-500">Desde:</span>
           <input
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            className="rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
           />
-          <span className="text-[11px] text-slate-500">Hasta:</span>
+          <span className="text-[11px] text-neutral-500">Hasta:</span>
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+            className="rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
           />
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+        <div className="flex items-center gap-2 rounded-lg border border-neutral-400 bg-neutral-100 p-3 text-sm text-neutral-900 dark:border-neutral-400 dark:bg-neutral-100 dark:text-neutral-900">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <div className="flex h-56 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
         </div>
       ) : contracts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-700 dark:bg-slate-900">
-          <FileText className="mb-3 h-10 w-10 text-slate-400" />
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-white py-16 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <FileText className="mb-3 h-10 w-10 text-neutral-400" />
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
             No se encontraron contratos
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
             Ajusta los filtros o crea un nuevo contrato manual, con plantilla o con IA.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-neutral-400">
               <tr>
                 <th className="px-4 py-3 font-semibold">Título</th>
                 <th className="px-4 py-3 font-semibold">Cliente</th>
@@ -280,34 +280,34 @@ export default function ContractsDashboardPage() {
                 <th className="px-4 py-3 text-right font-semibold">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
               {contracts.map((c) => {
                 const badge = STATUS_LABELS[c.status] ?? STATUS_LABELS.draft;
                 const expiringSoon = isExpiringSoon(c);
                 return (
                   <tr
                     key={c.id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                    className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40"
                   >
-                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                    <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">
                       <Link
                         href={`/contracts/${c.id}`}
-                        className="flex items-center gap-2 hover:text-blue-600"
+                        className="flex items-center gap-2 hover:text-neutral-900"
                       >
                         {c.is_locked && (
-                          <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-neutral-900" />
                         )}
                         <span className="truncate max-w-[260px]">{c.title}</span>
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3 text-xs text-neutral-600 dark:text-neutral-300">
                       {c.client ? (
                         <span>
                           {c.client.name}
                           {c.client.company_name ? ` (${c.client.company_name})` : ""}
                         </span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-neutral-400">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -318,16 +318,16 @@ export default function ContractsDashboardPage() {
                           {badge.label}
                         </span>
                         {expiringSoon && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-900">
                             <Clock className="h-3 w-3" /> Por expirar
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400">
                       v{c.current_version} · {c.page_size}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                    <td className="px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400">
                       {new Date(c.updated_at).toLocaleDateString("es-ES", {
                         day: "2-digit",
                         month: "short",
@@ -339,7 +339,7 @@ export default function ContractsDashboardPage() {
                         <Link
                           href={`/contracts/${c.id}`}
                           title="Abrir"
-                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                          className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800"
                         >
                           <ExternalLink className="h-4 w-4" />
                         </Link>
@@ -347,14 +347,14 @@ export default function ContractsDashboardPage() {
                           type="button"
                           onClick={() => handleDuplicate(c.id)}
                           title="Duplicar"
-                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         >
                           <Copy className="h-4 w-4" />
                         </button>
                         <a
                           href={`/api/contracts/${c.id}/export/pdf`}
                           title="Descargar PDF"
-                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         >
                           <Download className="h-4 w-4" />
                         </a>
@@ -362,7 +362,7 @@ export default function ContractsDashboardPage() {
                           type="button"
                           onClick={() => handleToggleArchive(c)}
                           title={c.is_archived ? "Restaurar" : "Archivar"}
-                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         >
                           {c.is_archived ? (
                             <ArchiveRestore className="h-4 w-4" />
@@ -375,7 +375,7 @@ export default function ContractsDashboardPage() {
                             type="button"
                             onClick={() => handleDelete(c.id)}
                             title="Eliminar borrador"
-                            className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                            className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-100"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>

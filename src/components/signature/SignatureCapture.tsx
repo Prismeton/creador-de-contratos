@@ -132,7 +132,7 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
 
   return (
     <div className="space-y-3">
-      <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex rounded-lg border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-700 dark:bg-neutral-800">
         <button
           type="button"
           onClick={() => {
@@ -141,8 +141,8 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
           }}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium ${
             tab === "drawn"
-              ? "bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400"
-              : "text-slate-600 dark:text-slate-300"
+              ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-900"
+              : "text-neutral-600 dark:text-neutral-300"
           }`}
         >
           <PenTool className="h-3.5 w-3.5" /> Dibujar
@@ -152,8 +152,8 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
           onClick={() => setTab("typed")}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium ${
             tab === "typed"
-              ? "bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400"
-              : "text-slate-600 dark:text-slate-300"
+              ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-900"
+              : "text-neutral-600 dark:text-neutral-300"
           }`}
         >
           <Type className="h-3.5 w-3.5" /> Escribir
@@ -166,8 +166,8 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
           }}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium ${
             tab === "uploaded"
-              ? "bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-400"
-              : "text-slate-600 dark:text-slate-300"
+              ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-900"
+              : "text-neutral-600 dark:text-neutral-300"
           }`}
         >
           <Upload className="h-3.5 w-3.5" /> Subir imagen
@@ -176,7 +176,7 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
 
       {tab === "drawn" && (
         <div className="space-y-2">
-          <div className="overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-white">
+          <div className="overflow-hidden rounded-xl border-2 border-dashed border-neutral-300 bg-white">
             <canvas
               ref={canvasRef}
               className="h-40 w-full touch-none cursor-crosshair"
@@ -186,14 +186,14 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
             <button
               type="button"
               onClick={handleUndo}
-              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 px-2.5 py-1 text-xs text-neutral-600 hover:bg-neutral-100"
             >
               <Undo2 className="h-3.5 w-3.5" /> Deshacer
             </button>
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 px-2.5 py-1 text-xs text-neutral-600 hover:bg-neutral-100"
             >
               <Eraser className="h-3.5 w-3.5" /> Borrar
             </button>
@@ -208,7 +208,7 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
             value={typedText}
             onChange={(e) => setTypedText(e.target.value)}
             placeholder="Escribe tu nombre completo..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
           />
           <div className="flex gap-2">
             {TYPED_FONTS.map((f) => (
@@ -218,17 +218,17 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
                 onClick={() => setSelectedFont(f)}
                 className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs ${
                   selectedFont.id === f.id
-                    ? "border-blue-500 bg-blue-50 text-blue-700"
-                    : "border-slate-200 text-slate-600"
+                    ? "border-neutral-400 bg-neutral-100 text-neutral-900"
+                    : "border-neutral-200 text-neutral-600"
                 }`}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <div className="flex h-24 items-center justify-center rounded-xl border border-slate-200 bg-white px-4">
+          <div className="flex h-24 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4">
             <span
-              className="text-3xl text-slate-900 italic"
+              className="text-3xl text-neutral-900 italic"
               style={{
                 fontFamily:
                   selectedFont.id === "cursive"
@@ -244,9 +244,9 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
 
       {tab === "uploaded" && (
         <div className="space-y-2">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-6 text-center hover:border-blue-400">
-            <Upload className="mb-2 h-6 w-6 text-slate-400" />
-            <span className="text-xs font-medium text-slate-700">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-neutral-300 bg-white p-6 text-center hover:border-neutral-400">
+            <Upload className="mb-2 h-6 w-6 text-neutral-400" />
+            <span className="text-xs font-medium text-neutral-700">
               Selecciona una imagen de firma (PNG, JPEG o WebP, máx. 2 MB)
             </span>
             <input
@@ -256,9 +256,9 @@ export function SignatureCapture({ defaultName = "", onChange }: SignatureCaptur
               onChange={(e) => handleFileUpload(e.target.files?.[0])}
             />
           </label>
-          {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+          {uploadError && <p className="text-xs text-neutral-900">{uploadError}</p>}
           {uploadedPreview && (
-            <div className="flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white p-2">
+            <div className="flex h-28 items-center justify-center rounded-xl border border-neutral-200 bg-white p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={uploadedPreview}

@@ -67,7 +67,7 @@ function renderNode(node: TipTapNode, key: number): React.ReactNode {
     case "blockquote":
       return <blockquote key={key}>{children}</blockquote>;
     case "horizontalRule":
-      return <hr key={key} className="my-4 border-slate-300" />;
+      return <hr key={key} className="my-4 border-neutral-300" />;
     case "hardBreak":
       return <br key={key} />;
     case "pageBreak":
@@ -109,9 +109,9 @@ export function ContractPreview({
       : "#0f172a";
 
   return (
-    <div className="flex justify-center rounded-xl bg-slate-200/70 p-4 sm:p-8 dark:bg-slate-900/60">
+    <div className="flex justify-center rounded-xl bg-neutral-200/70 p-4 sm:p-8 dark:bg-neutral-900/60">
       <div
-        className={`flex w-full flex-col justify-between bg-white text-slate-900 shadow-lg ${
+        className={`flex w-full flex-col justify-between bg-white text-neutral-900 shadow-lg ${
           pageSize === "A4" ? "max-w-[794px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
         } px-8 py-10 sm:px-14 sm:py-14`}
       >
@@ -122,8 +122,8 @@ export function ContractPreview({
             style={{ borderColor: accentColor }}
           >
             <div>
-              <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-              <p className="text-xs text-slate-500">
+              <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
+              <p className="text-xs text-neutral-500">
                 {variables.empresa_nombre || "Prismeton"} · Vista previa
               </p>
             </div>
@@ -144,7 +144,7 @@ export function ContractPreview({
 
         {/* Pie legal */}
         {includeLegalNotice && (
-          <footer className="mt-12 border-t border-slate-200 pt-4 text-center text-[11px] text-slate-500">
+          <footer className="mt-12 border-t border-neutral-200 pt-4 text-center text-[11px] text-neutral-500">
             {LEGAL_NOTICE_TEXT}
           </footer>
         )}

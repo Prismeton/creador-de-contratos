@@ -134,19 +134,19 @@ export default function PublicSignPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="flex min-h-screen items-center justify-center bg-neutral-100">
+        <Loader2 className="h-8 w-8 animate-spin text-neutral-900" />
       </div>
     );
   }
 
   if (loadError || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" />
-          <h1 className="text-lg font-bold text-slate-900">Enlace no disponible</h1>
-          <p className="mt-2 text-sm text-slate-600">{loadError}</p>
+      <div className="flex min-h-screen items-center justify-center bg-neutral-100 p-4">
+        <div className="max-w-md rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+          <AlertCircle className="mx-auto mb-3 h-10 w-10 text-neutral-900" />
+          <h1 className="text-lg font-bold text-neutral-900">Enlace no disponible</h1>
+          <p className="mt-2 text-sm text-neutral-600">{loadError}</p>
         </div>
       </div>
     );
@@ -154,18 +154,18 @@ export default function PublicSignPage() {
 
   if (completedHash || ["client_signed", "signed"].includes(data.contract.status)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-        <div className="max-w-lg rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
-          <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-emerald-600" />
-          <h1 className="text-xl font-bold text-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-neutral-100 p-4">
+        <div className="max-w-lg rounded-2xl border border-neutral-300 bg-white p-8 text-center shadow-sm">
+          <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-neutral-900" />
+          <h1 className="text-xl font-bold text-neutral-900">
             ¡Firma registrada correctamente!
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-neutral-600">
             Gracias por firmar <strong>{data.contract.title}</strong>.{" "}
             {data.companyName} ha sido notificado para completar su contrafirma. Recibirás una copia del PDF final firmado por correo.
           </p>
           {completedHash && (
-            <p className="mt-4 break-all rounded-lg bg-slate-50 p-3 font-mono text-[11px] text-slate-500">
+            <p className="mt-4 break-all rounded-lg bg-neutral-50 p-3 font-mono text-[11px] text-neutral-500">
               SHA-256: {completedHash}
             </p>
           )}
@@ -176,13 +176,13 @@ export default function PublicSignPage() {
 
   if (rejected || data.contract.status === "rejected" || data.contract.status === "cancelled") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <XCircle className="mx-auto mb-3 h-10 w-10 text-slate-500" />
-          <h1 className="text-lg font-bold text-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-neutral-100 p-4">
+        <div className="max-w-md rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+          <XCircle className="mx-auto mb-3 h-10 w-10 text-neutral-500" />
+          <h1 className="text-lg font-bold text-neutral-900">
             Documento {rejected || data.contract.status === "rejected" ? "rechazado" : "cancelado"}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-neutral-600">
             Este contrato ya no se encuentra abierto para firma.
           </p>
         </div>
@@ -191,14 +191,14 @@ export default function PublicSignPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 pb-16">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-neutral-100 pb-16">
+      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-blue-600" />
+            <ShieldCheck className="h-5 w-5 text-neutral-900" />
             <div>
-              <p className="text-sm font-bold text-slate-900">{data.companyName}</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-sm font-bold text-neutral-900">{data.companyName}</p>
+              <p className="text-[11px] text-neutral-500">
                 Para: {data.recipientEmail}
               </p>
             </div>
@@ -226,17 +226,17 @@ export default function PublicSignPage() {
 
         <section
           id="firmar"
-          className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8"
         >
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="text-lg font-bold text-neutral-900">
             Firmar Electrónicamente
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-neutral-500">
             Revisa el documento arriba, escribe tu nombre completo y plasma tu firma.
           </p>
 
           {submitError && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-neutral-400 bg-neutral-100 p-3 text-xs text-neutral-900">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{submitError}</span>
             </div>
@@ -244,7 +244,7 @@ export default function PublicSignPage() {
 
           <form onSubmit={handleSign} className="mt-5 space-y-5">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
                 Nombre completo del firmante *
               </label>
               <input
@@ -253,12 +253,12 @@ export default function PublicSignPage() {
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
                 placeholder="Ej. Laura Méndez García"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 px-3.5 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-neutral-700">
                 Tu firma *
               </label>
               <SignatureCapture
@@ -267,12 +267,12 @@ export default function PublicSignPage() {
               />
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+            <label className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-700">
               <input
                 type="checkbox"
                 checked={consentAccepted}
                 onChange={(e) => setConsentAccepted(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300"
+                className="mt-0.5 rounded border-neutral-300"
               />
               <span>{CONSENT_TEXT}</span>
             </label>
@@ -282,7 +282,7 @@ export default function PublicSignPage() {
                 type="button"
                 disabled={submitting}
                 onClick={handleReject}
-                className="rounded-lg border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="rounded-lg border border-neutral-400 px-4 py-2.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-100 disabled:opacity-50"
               >
                 Rechazar contrato
               </button>
