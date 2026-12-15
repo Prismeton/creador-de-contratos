@@ -18,6 +18,16 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      if (
+        !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      ) {
+        setError(
+          "Faltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY en Vercel (recuerda hacer Redeploy tras agregarlas)."
+        );
+        return;
+      }
+
       const supabase = createClient();
       const { error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -25,14 +35,15 @@ export default function LoginPage() {
       });
 
       if (authError) {
-        setError("Credenciales inválidas o usuario no autorizado.");
+        setError(`Error de Supabase: ${authError.message}`);
         return;
       }
 
       router.push("/");
       router.refresh();
-    } catch {
-      setError("No se pudo conectar con el servidor de autenticación.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error desconocido";
+      setError(`No se pudo conectar con Supabase: ${msg}`);
     } finally {
       setLoading(false);
     }
