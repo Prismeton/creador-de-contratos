@@ -401,7 +401,7 @@ export function ContractEditor({
                 key={idx}
                 aria-hidden="true"
                 style={{ top: `${topPx}px` }}
-                className="pointer-events-none absolute -left-px -right-px z-10 flex h-6 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 dark:bg-neutral-950 dark:border-neutral-800"
+                className="pointer-events-none absolute -left-px -right-px z-10 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:border-neutral-800 dark:bg-neutral-950"
               >
                 Página {pageNum}
               </div>

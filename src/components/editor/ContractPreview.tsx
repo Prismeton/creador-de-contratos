@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   LEGAL_NOTICE_TEXT,
   type BrandSettings,
@@ -73,7 +73,14 @@ function renderNode(node: TipTapNode, key: number): React.ReactNode {
     case "hardBreak":
       return <br key={key} />;
     case "pageBreak":
-      return <div key={key} className="contract-page-break" />;
+      return (
+        <div
+          key={key}
+          className="my-8 -mx-10 sm:-mx-16 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
+        >
+          Salto de página
+        </div>
+      );
     case "table":
       return (
         <table key={key}>
@@ -104,6 +111,20 @@ export function ContractPreview({
   brandSettings,
 }: ContractPreviewProps) {
   const resolved = substituteVariablesInTipTap(content, variables);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const [pageCount, setPageCount] = useState(1);
+  const pageHeightPx = pageSize === "A4" ? 1123 : 1056;
+
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const obs = new ResizeObserver(() => {
+      setPageCount(Math.max(1, Math.ceil(el.scrollHeight / pageHeightPx)));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [pageHeightPx]);
+
   const accentColor =
     theme === "prismeton"
       ? brandSettings?.accentColor ?? "#171717"
@@ -127,10 +148,27 @@ export function ContractPreview({
       )}
 
       <div
-        className={`flex w-full flex-col justify-between border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] ${
+        ref={sheetRef}
+        className={`relative flex w-full flex-col justify-between border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] ${
           pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
         } px-10 py-12 sm:px-16 sm:py-16`}
       >
+        {/* Divisores visuales entre hojas idénticos al editor y PDF */}
+        {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {
+          const topPx = (idx + 1) * pageHeightPx;
+          const pageNum = idx + 2 + (includeCoverPage ? 1 : 0);
+          return (
+            <div
+              key={idx}
+              aria-hidden="true"
+              style={{ top: `${topPx}px` }}
+              className="pointer-events-none absolute -left-px -right-px z-10 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:border-neutral-800 dark:bg-neutral-950"
+            >
+              Página {pageNum}
+            </div>
+          );
+        })}
+
         <div>
           {/* Encabezado de documento */}
           <div
@@ -140,7 +178,7 @@ export function ContractPreview({
             <div>
               <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
               <p className="text-xs text-neutral-500">
-                {variables.empresa_nombre || "Prismeton"} · Vista previa
+                {variables.empresa_nombre || "Prismeton"}
               </p>
             </div>
             {logoUrl && (
@@ -158,12 +196,31 @@ export function ContractPreview({
           </div>
         </div>
 
-        {/* Pie legal */}
-        {includeLegalNotice && (
-          <footer className="mt-12 border-t border-neutral-200 pt-4 text-center text-[11px] text-neutral-500">
-            {LEGAL_NOTICE_TEXT}
-          </footer>
-        )}
+        {/* Bloque de firmas y pie legal igual al PDF */}
+        <div className="mt-14 space-y-8">
+          <div className="grid grid-cols-2 gap-8 pt-6">
+            <div className="border-t border-neutral-400 pt-2 text-center">
+              <p className="text-xs font-semibold text-neutral-800">
+                {variables.cliente_nombre || "El Cliente"}
+              </p>
+              <p className="text-[11px] text-neutral-500">Firma del Cliente</p>
+            </div>
+            <div className="border-t border-neutral-400 pt-2 text-center">
+              <p className="text-xs font-semibold text-neutral-800">
+                {variables.empresa_representante || variables.empresa_nombre || "Prismeton"}
+              </p>
+              <p className="text-[11px] text-neutral-500">
+                Por {variables.empresa_nombre || "Prismeton"}
+              </p>
+            </div>
+          </div>
+
+          {includeLegalNotice && (
+            <footer className="border-t border-neutral-200 pt-4 text-center text-[11px] text-neutral-500">
+              {LEGAL_NOTICE_TEXT}
+            </footer>
+          )}
+        </div>
       </div>
     </div>
   );
