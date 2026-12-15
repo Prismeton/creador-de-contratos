@@ -160,6 +160,7 @@ export async function POST(
         theme: loaded.contract.theme,
         includeLegalNotice: loaded.contract.include_legal_notice,
         includeCoverPage: Boolean(loaded.contract.optional_sections?.cover_page),
+        includeSignatures: loaded.contract.optional_sections?.signatures !== false,
         logoBuffer: loaded.logoBuffer,
         accentColor: loaded.profile?.brand_settings?.accentColor,
         documentHash,

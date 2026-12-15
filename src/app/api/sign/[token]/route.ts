@@ -118,6 +118,7 @@ export async function GET(
         theme: contract.theme,
         page_size: contract.page_size,
         include_legal_notice: contract.include_legal_notice,
+        optional_sections: contract.optional_sections,
         content_json: contract.content_json,
         variables_values: contract.variables_values,
       },

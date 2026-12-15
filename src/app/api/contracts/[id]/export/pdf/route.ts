@@ -27,6 +27,7 @@ export async function GET(
       theme: contract.theme,
       includeLegalNotice: contract.include_legal_notice,
       includeCoverPage: Boolean(contract.optional_sections?.cover_page),
+      includeSignatures: contract.optional_sections?.signatures !== false,
       logoBuffer,
       accentColor: profile?.brand_settings?.accentColor,
       documentHash: contract.document_hash,

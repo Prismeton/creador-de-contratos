@@ -17,6 +17,7 @@ import {
   type TipTapNode,
 } from "@/types/database";
 import { substituteVariablesInTipTap } from "@/lib/variables/engine";
+import { parseSignatureSlots } from "@/lib/signatures/slots";
 
 export interface SignatureWithBuffer extends ContractSignature {
   imageBuffer?: Buffer | null;
@@ -32,6 +33,7 @@ interface PdfExportOptions {
   theme: ContractTheme;
   includeLegalNotice: boolean;
   includeCoverPage?: boolean;
+  includeSignatures?: boolean;
   autoClauseNumbers?: boolean;
   logoBuffer?: Buffer | null;
   accentColor?: string;
@@ -130,23 +132,43 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   signatureBlock: {
-    marginTop: 32,
+    marginTop: 28,
+    gap: 18,
+  },
+  signatureRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 24,
   },
   signatureCol: {
     flex: 1,
+    alignItems: "center",
+  },
+  signatureNameTop: {
+    fontSize: 9.5,
+    fontWeight: "bold",
+    color: "#0f172a",
+    marginBottom: 4,
+    textAlign: "center",
+  },
+  signatureArea: {
+    width: "100%",
+    height: 52,
+    justifyContent: "flex-end",
+    alignItems: "center",
+    paddingBottom: 4,
+  },
+  signatureLineBox: {
+    width: "100%",
     borderTopWidth: 1,
     borderTopColor: "#94a3b8",
-    paddingTop: 6,
+    paddingTop: 5,
     alignItems: "center",
   },
   signatureImg: {
     width: 130,
-    height: 48,
+    height: 46,
     objectFit: "contain",
-    marginBottom: 4,
   },
   sealBadge: {
     marginTop: 4,
@@ -465,41 +487,60 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
         <View>{resolved.content.map(renderBlock)}</View>
 
-        {/* Bloque de firmas */}
-        <View style={styles.signatureBlock} wrap={false}>
-          <View style={styles.signatureCol}>
-            {clientSig?.imageBuffer && (
-              // eslint-disable-next-line jsx-a11y/alt-text
-              <Image src={bufferToImageSrc(clientSig.imageBuffer)} style={styles.signatureImg} />
-            )}
-            <Text style={styles.signatureLabel}>
-              {clientSig?.signer_name || options.variables.cliente_nombre || "El Cliente"}
-            </Text>
-            <Text style={styles.headerSub}>Firma del Cliente</Text>
-            {clientSig && (
-              <Text style={styles.sealBadge}>
-                FIRMADO · {new Date(clientSig.signed_at_utc).toISOString().slice(0, 16).replace("T", " ")} UTC
-              </Text>
-            )}
-          </View>
-          <View style={styles.signatureCol}>
-            {adminSig?.imageBuffer && (
-              // eslint-disable-next-line jsx-a11y/alt-text
-              <Image src={bufferToImageSrc(adminSig.imageBuffer)} style={styles.signatureImg} />
-            )}
-            <Text style={styles.signatureLabel}>
-              {adminSig?.signer_name ||
-                options.variables.empresa_representante ||
-                options.companyName}
-            </Text>
-            <Text style={styles.headerSub}>Por {options.companyName}</Text>
-            {adminSig && (
-              <Text style={styles.sealBadge}>
-                FIRMADO · {new Date(adminSig.signed_at_utc).toISOString().slice(0, 16).replace("T", " ")} UTC
-              </Text>
-            )}
-          </View>
-        </View>
+        {/* Bloque de firmas (dinámico: 1, 2 o más firmantes) */}
+        {options.includeSignatures !== false && (() => {
+          const slots = parseSignatureSlots(options.variables, options.companyName);
+          if (slots.length === 0) return null;
+          const rows: (typeof slots)[] = [];
+          for (let i = 0; i < slots.length; i += 2) {
+            rows.push(slots.slice(i, i + 2));
+          }
+          return (
+            <View style={styles.signatureBlock} wrap={false}>
+              {rows.map((row, rIdx) => (
+                <View key={rIdx} style={styles.signatureRow}>
+                  {row.map((slot) => {
+                    const matchedSig =
+                      slot.binding === "client"
+                        ? clientSig
+                        : slot.binding === "admin"
+                        ? adminSig
+                        : undefined;
+                    const displayName = matchedSig?.signer_name || slot.name;
+                    return (
+                      <View key={slot.id} style={styles.signatureCol}>
+                        <Text style={styles.signatureNameTop}>{displayName}</Text>
+                        <View style={styles.signatureArea}>
+                          {matchedSig?.imageBuffer && (
+                            // eslint-disable-next-line jsx-a11y/alt-text
+                            <Image
+                              src={bufferToImageSrc(matchedSig.imageBuffer)}
+                              style={styles.signatureImg}
+                            />
+                          )}
+                        </View>
+                        <View style={styles.signatureLineBox}>
+                          <Text style={styles.headerSub}>{slot.role}</Text>
+                          {matchedSig && (
+                            <Text style={styles.sealBadge}>
+                              FIRMADO ·{" "}
+                              {new Date(matchedSig.signed_at_utc)
+                                .toISOString()
+                                .slice(0, 16)
+                                .replace("T", " ")}{" "}
+                              UTC
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                    );
+                  })}
+                  {row.length === 1 && <View style={{ flex: 1 }} />}
+                </View>
+              ))}
+            </View>
+          );
+        })()}
 
         {options.includeLegalNotice && (
           <Text style={styles.footer} fixed>

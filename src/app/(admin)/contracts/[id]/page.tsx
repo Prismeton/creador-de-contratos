@@ -21,6 +21,9 @@ import {
   Users,
   Globe,
   SlidersHorizontal,
+  PenTool,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import {
   DEFAULT_OPTIONAL_SECTIONS,
@@ -49,6 +52,12 @@ import { ContractPreview } from "@/components/editor/ContractPreview";
 import { VersionsModal } from "@/components/contracts/VersionsModal";
 import { AIAssistPanel } from "@/components/contracts/AIAssistPanel";
 import { SigningFlowPanel } from "@/components/contracts/SigningFlowPanel";
+import {
+  parseSignatureSlots,
+  serializeSignatureSlots,
+  SIGNATURE_SLOTS_VAR_KEY,
+  type SignatureSlot,
+} from "@/lib/signatures/slots";
 
 const OPTIONAL_SECTION_LABELS: Array<{ key: keyof OptionalSections; label: string }> = [
   { key: "title", label: "Título" },
@@ -150,8 +159,29 @@ export default function ContractWorkspacePage() {
 
   const usedVariables = useMemo(() => {
     if (!contract) return [];
-    return extractVariablesFromTipTap(contract.content_json);
+    return extractVariablesFromTipTap(contract.content_json).filter(
+      (k) => !k.startsWith("_")
+    );
   }, [contract]);
+
+  const signatureSlots = useMemo(() => {
+    if (!contract) return [];
+    return parseSignatureSlots(
+      contract.variables_values,
+      contract.variables_values?.empresa_nombre || profile?.legal_name || "Prismeton"
+    );
+  }, [contract, profile?.legal_name]);
+
+  const updateSignatureSlots = (nextSlots: SignatureSlot[]) => {
+    if (!contract) return;
+    scheduleAutoSave({
+      ...contract,
+      variables_values: {
+        ...(contract.variables_values ?? {}),
+        [SIGNATURE_SLOTS_VAR_KEY]: serializeSignatureSlots(nextSlots),
+      },
+    });
+  };
 
   const missingVariables = useMemo(() => {
     if (!contract) return [];
@@ -394,6 +424,7 @@ export default function ContractWorkspacePage() {
               theme={contract.theme}
               includeLegalNotice={contract.include_legal_notice}
               includeCoverPage={Boolean(sections.cover_page)}
+              includeSignatures={sections.signatures !== false}
               autoClauseNumbers={autoClauseNumbers}
               logoUrl={logoUrl}
               brandSettings={profile?.brand_settings}
@@ -642,6 +673,117 @@ export default function ContractWorkspacePage() {
               />
               Incluir aviso legal en el pie
             </label>
+          </div>
+
+          {/* Firmas del documento (agregar, quitar y configurar cargo) */}
+          <div className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
+                <PenTool className="h-4 w-4 text-neutral-900" />
+                Firmas del documento
+              </h2>
+              <label className="flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-300">
+                <input
+                  type="checkbox"
+                  disabled={contract.is_locked}
+                  checked={sections.signatures !== false}
+                  onChange={(e) =>
+                    scheduleAutoSave({
+                      ...contract,
+                      optional_sections: {
+                        ...sections,
+                        signatures: e.target.checked,
+                      },
+                    })
+                  }
+                  className="rounded border-neutral-300"
+                />
+                Mostrar
+              </label>
+            </div>
+
+            {sections.signatures !== false && (
+              <div className="space-y-2.5">
+                {signatureSlots.map((slot, idx) => (
+                  <div
+                    key={slot.id}
+                    className="space-y-1.5 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 dark:border-neutral-800 dark:bg-neutral-950"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                        Firma #{idx + 1}
+                        {slot.binding === "client"
+                          ? " · Cliente"
+                          : slot.binding === "admin"
+                          ? " · Empresa"
+                          : ""}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={contract.is_locked}
+                        title="Quitar firma"
+                        onClick={() =>
+                          updateSignatureSlots(
+                            signatureSlots.filter((s) => s.id !== slot.id)
+                          )
+                        }
+                        className="rounded p-1 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-900 disabled:opacity-40"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      disabled={contract.is_locked}
+                      value={slot.name}
+                      placeholder="Nombre del firmante (arriba)"
+                      onChange={(e) =>
+                        updateSignatureSlots(
+                          signatureSlots.map((s) =>
+                            s.id === slot.id ? { ...s, name: e.target.value } : s
+                          )
+                        )
+                      }
+                      className="w-full rounded border border-neutral-200 bg-white px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                    <input
+                      type="text"
+                      disabled={contract.is_locked}
+                      value={slot.role}
+                      placeholder="Cargo o de qué firma (abajo)"
+                      onChange={(e) =>
+                        updateSignatureSlots(
+                          signatureSlots.map((s) =>
+                            s.id === slot.id ? { ...s, role: e.target.value } : s
+                          )
+                        )
+                      }
+                      className="w-full rounded border border-neutral-200 bg-white px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                  </div>
+                ))}
+
+                {!contract.is_locked && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSignatureSlots([
+                        ...signatureSlots,
+                        {
+                          id: `sig-${Date.now()}`,
+                          name: `Firmante ${signatureSlots.length + 1}`,
+                          role: "Testigo / Cargo",
+                          binding: "custom",
+                        },
+                      ])
+                    }
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Agregar firma
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Elementos opcionales del contrato */}

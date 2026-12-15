@@ -9,7 +9,14 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import type { BrandSettings, ContractStatus, ContractTheme, PageSize, TipTapDocument } from "@/types/database";
+import type {
+  BrandSettings,
+  ContractStatus,
+  ContractTheme,
+  OptionalSections,
+  PageSize,
+  TipTapDocument,
+} from "@/types/database";
 import { ContractPreview } from "@/components/editor/ContractPreview";
 import {
   SignatureCapture,
@@ -27,6 +34,7 @@ interface PublicContractPayload {
     theme: ContractTheme;
     page_size: PageSize;
     include_legal_notice: boolean;
+    optional_sections?: OptionalSections;
     content_json: TipTapDocument;
     variables_values: Record<string, string>;
   };
@@ -220,6 +228,8 @@ export default function PublicSignPage() {
           pageSize={data.contract.page_size}
           theme={data.contract.theme}
           includeLegalNotice={data.contract.include_legal_notice}
+          includeCoverPage={Boolean(data.contract.optional_sections?.cover_page)}
+          includeSignatures={data.contract.optional_sections?.signatures !== false}
           logoUrl={data.logoUrl}
           brandSettings={data.brandSettings ?? undefined}
         />

@@ -10,6 +10,7 @@ import {
   type TipTapNode,
 } from "@/types/database";
 import { substituteVariablesInTipTap } from "@/lib/variables/engine";
+import { parseSignatureSlots } from "@/lib/signatures/slots";
 import { CoverPageSheet } from "./CoverPageSheet";
 import { getPageGeometry } from "./pageLayout";
 
@@ -21,6 +22,7 @@ interface ContractPreviewProps {
   theme: ContractTheme;
   includeLegalNotice: boolean;
   includeCoverPage?: boolean;
+  includeSignatures?: boolean;
   autoClauseNumbers?: boolean;
   logoUrl?: string | null;
   brandSettings?: BrandSettings;
@@ -107,6 +109,7 @@ export function ContractPreview({
   theme,
   includeLegalNotice,
   includeCoverPage = false,
+  includeSignatures = true,
   autoClauseNumbers = true,
   logoUrl,
   brandSettings,
@@ -227,7 +230,15 @@ export function ContractPreview({
 
   useLayoutEffect(() => {
     recomputePages();
-  }, [recomputePages, title, logoUrl, includeLegalNotice, autoClauseNumbers, variables]);
+  }, [
+    recomputePages,
+    title,
+    logoUrl,
+    includeLegalNotice,
+    includeSignatures,
+    autoClauseNumbers,
+    variables,
+  ]);
 
   const totalPages = pages.length + (includeCoverPage ? 1 : 0);
 
@@ -249,26 +260,34 @@ export function ContractPreview({
     </div>
   );
 
-  const signaturesJsx = (
-    <div className="mt-10 pt-6">
-      <div className="grid grid-cols-2 gap-8">
-        <div className="border-t border-neutral-400 pt-2 text-center">
-          <p className="text-xs font-semibold text-neutral-800">
-            {variables.cliente_nombre || "El Cliente"}
-          </p>
-          <p className="text-[11px] text-neutral-500">Firma del Cliente</p>
-        </div>
-        <div className="border-t border-neutral-400 pt-2 text-center">
-          <p className="text-xs font-semibold text-neutral-800">
-            {variables.empresa_representante || variables.empresa_nombre || "Prismeton"}
-          </p>
-          <p className="text-[11px] text-neutral-500">
-            Por {variables.empresa_nombre || "Prismeton"}
-          </p>
+  const signatureSlots = useMemo(
+    () =>
+      includeSignatures
+        ? parseSignatureSlots(variables, variables.empresa_nombre || "Prismeton")
+        : [],
+    [includeSignatures, variables]
+  );
+
+  const signaturesJsx =
+    signatureSlots.length > 0 ? (
+      <div className="mt-10 pt-6">
+        <div
+          className={`grid gap-8 ${
+            signatureSlots.length === 1 ? "mx-auto max-w-xs grid-cols-1" : "grid-cols-2"
+          }`}
+        >
+          {signatureSlots.map((slot) => (
+            <div key={slot.id} className="flex flex-col items-center text-center">
+              <p className="text-xs font-semibold text-neutral-900">{slot.name}</p>
+              <div className="h-12 w-full" aria-hidden="true" />
+              <div className="w-full border-t border-neutral-400 pt-1.5">
+                <p className="text-[11px] text-neutral-500">{slot.role}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
-  );
+    ) : null;
 
   return (
     <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
