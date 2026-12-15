@@ -2,6 +2,7 @@
 
 import React from "react";
 import type { PageSize } from "@/types/database";
+import { getPageGeometry } from "./pageLayout";
 
 interface CoverPageSheetProps {
   title: string;
@@ -27,11 +28,17 @@ export function CoverPageSheet({
   pageSize,
   logoUrl,
 }: CoverPageSheetProps) {
-  const heightClass = pageSize === "A4" ? "min-h-[1123px]" : "min-h-[1056px]";
+  const geo = getPageGeometry(pageSize);
 
   return (
     <div
-      className={`flex w-full max-w-[816px] flex-col justify-between border border-neutral-200 bg-white px-12 py-16 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-16 ${heightClass}`}
+      style={{
+        maxWidth: `${geo.widthPx}px`,
+        minHeight: `${geo.heightPx}px`,
+        paddingTop: `${geo.marginTopPx}px`,
+        paddingBottom: `${geo.marginBottomPx}px`,
+      }}
+      className="flex w-full flex-col justify-between border border-neutral-200 bg-white px-8 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[70px]"
     >
       {/* Cabecera de portada */}
       <div className="flex items-center justify-between border-b border-neutral-200 pb-6">

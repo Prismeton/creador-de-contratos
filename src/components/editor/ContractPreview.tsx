@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   LEGAL_NOTICE_TEXT,
   type BrandSettings,
@@ -11,6 +11,7 @@ import {
 } from "@/types/database";
 import { substituteVariablesInTipTap } from "@/lib/variables/engine";
 import { CoverPageSheet } from "./CoverPageSheet";
+import { getPageGeometry } from "./pageLayout";
 
 interface ContractPreviewProps {
   title: string;
@@ -23,6 +24,13 @@ interface ContractPreviewProps {
   autoClauseNumbers?: boolean;
   logoUrl?: string | null;
   brandSettings?: BrandSettings;
+}
+
+interface PageSlice {
+  showHeader: boolean;
+  blockIndices: number[];
+  startClauseCount: number;
+  showSignatures: boolean;
 }
 
 function renderInlineMarks(node: TipTapNode, key: number): React.ReactNode {
@@ -73,14 +81,7 @@ function renderNode(node: TipTapNode, key: number): React.ReactNode {
     case "hardBreak":
       return <br key={key} />;
     case "pageBreak":
-      return (
-        <div
-          key={key}
-          className="my-8 -mx-10 sm:-mx-16 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
-        >
-          Salto de página
-        </div>
-      );
+      return null;
     case "table":
       return (
         <table key={key}>
@@ -110,20 +111,27 @@ export function ContractPreview({
   logoUrl,
   brandSettings,
 }: ContractPreviewProps) {
-  const resolved = substituteVariablesInTipTap(content, variables);
-  const sheetRef = useRef<HTMLDivElement | null>(null);
-  const [pageCount, setPageCount] = useState(1);
-  const pageHeightPx = pageSize === "A4" ? 1123 : 1056;
+  const resolved = useMemo(
+    () => substituteVariablesInTipTap(content, variables),
+    [content, variables]
+  );
+  const blocks = useMemo(() => resolved.content ?? [], [resolved]);
+  const geo = useMemo(() => getPageGeometry(pageSize), [pageSize]);
 
-  useEffect(() => {
-    const el = sheetRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const obs = new ResizeObserver(() => {
-      setPageCount(Math.max(1, Math.ceil(el.scrollHeight / pageHeightPx)));
-    });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [pageHeightPx]);
+  const measureContainerRef = useRef<HTMLDivElement | null>(null);
+  const measureHeaderRef = useRef<HTMLDivElement | null>(null);
+  const measureSigRef = useRef<HTMLDivElement | null>(null);
+
+  const [pages, setPages] = useState<PageSlice[]>(() => [
+    {
+      showHeader: true,
+      blockIndices: blocks
+        .map((b, i) => (b.type === "pageBreak" ? -1 : i))
+        .filter((i) => i >= 0),
+      startClauseCount: 0,
+      showSignatures: true,
+    },
+  ]);
 
   const accentColor =
     theme === "prismeton"
@@ -132,8 +140,167 @@ export function ContractPreview({
       ? "#262626"
       : "#171717";
 
+  const recomputePages = useCallback(() => {
+    const container = measureContainerRef.current;
+    if (!container) return;
+
+    const headerEl = measureHeaderRef.current;
+    const sigEl = measureSigRef.current;
+    const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 0;
+    const sigHeight = sigEl ? sigEl.getBoundingClientRect().height : 0;
+
+    const blockEls = new Map<number, number>();
+    container.querySelectorAll<HTMLElement>("[data-measure-block]").forEach((el) => {
+      const idx = Number(el.dataset.measureBlock);
+      if (!Number.isNaN(idx)) {
+        blockEls.set(idx, el.getBoundingClientRect().height);
+      }
+    });
+
+    const maxH = geo.contentHeightPx;
+    const result: PageSlice[] = [];
+
+    let currentBlocks: number[] = [];
+    let currentShowHeader = true;
+    let usedH = headerHeight;
+    let clauseCount = 0;
+    let pageStartClause = 0;
+
+    const pushCurrentPage = (withSignatures = false) => {
+      result.push({
+        showHeader: currentShowHeader,
+        blockIndices: currentBlocks,
+        startClauseCount: pageStartClause,
+        showSignatures: withSignatures,
+      });
+      currentBlocks = [];
+      currentShowHeader = false;
+      usedH = 0;
+      pageStartClause = clauseCount;
+    };
+
+    for (let i = 0; i < blocks.length; i++) {
+      const node = blocks[i];
+
+      if (node.type === "pageBreak") {
+        pushCurrentPage(false);
+        continue;
+      }
+
+      const h = blockEls.get(i) ?? 0;
+
+      if (usedH + h > maxH && currentBlocks.length > 0) {
+        pushCurrentPage(false);
+      }
+
+      currentBlocks.push(i);
+      usedH += h;
+
+      if (node.type === "heading" && Number(node.attrs?.level ?? 2) === 2) {
+        clauseCount += 1;
+      }
+    }
+
+    if (usedH + sigHeight > maxH && currentBlocks.length > 0) {
+      pushCurrentPage(false);
+      result.push({
+        showHeader: false,
+        blockIndices: [],
+        startClauseCount: clauseCount,
+        showSignatures: true,
+      });
+    } else {
+      pushCurrentPage(true);
+    }
+
+    if (result.length === 0) {
+      result.push({
+        showHeader: true,
+        blockIndices: [],
+        startClauseCount: 0,
+        showSignatures: true,
+      });
+    }
+
+    setPages(result);
+  }, [blocks, geo.contentHeightPx]);
+
+  useLayoutEffect(() => {
+    recomputePages();
+  }, [recomputePages, title, logoUrl, includeLegalNotice, autoClauseNumbers, variables]);
+
+  const totalPages = pages.length + (includeCoverPage ? 1 : 0);
+
+  const headerJsx = (
+    <div
+      className="mb-7 flex items-center justify-between border-b-2 pb-4"
+      style={{ borderColor: accentColor }}
+    >
+      <div>
+        <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
+        <p className="text-xs text-neutral-500">
+          {variables.empresa_nombre || "Prismeton"}
+        </p>
+      </div>
+      {logoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt="Logo" className="h-12 max-w-[140px] object-contain" />
+      )}
+    </div>
+  );
+
+  const signaturesJsx = (
+    <div className="mt-10 pt-6">
+      <div className="grid grid-cols-2 gap-8">
+        <div className="border-t border-neutral-400 pt-2 text-center">
+          <p className="text-xs font-semibold text-neutral-800">
+            {variables.cliente_nombre || "El Cliente"}
+          </p>
+          <p className="text-[11px] text-neutral-500">Firma del Cliente</p>
+        </div>
+        <div className="border-t border-neutral-400 pt-2 text-center">
+          <p className="text-xs font-semibold text-neutral-800">
+            {variables.empresa_representante || variables.empresa_nombre || "Prismeton"}
+          </p>
+          <p className="text-[11px] text-neutral-500">
+            Por {variables.empresa_nombre || "Prismeton"}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
+      {/* Contenedor oculto para medir altura real de bloques con ancho exacto imprimible */}
+      <div
+        ref={measureContainerRef}
+        aria-hidden="true"
+        style={{ width: `${geo.widthPx - geo.marginXpx * 2}px` }}
+        className="pointer-events-none fixed -left-[99999px] top-0 opacity-0"
+      >
+        <div ref={measureHeaderRef} className="flow-root">
+          {headerJsx}
+        </div>
+        <div
+          className={`contract-prose text-[14px] ${
+            autoClauseNumbers ? "auto-clause-numbers" : ""
+          }`}
+        >
+          {blocks.map((node, i) =>
+            node.type === "pageBreak" ? null : (
+              <div key={i} data-measure-block={i} className="flow-root">
+                {renderNode(node, i)}
+              </div>
+            )
+          )}
+        </div>
+        <div ref={measureSigRef} className="flow-root">
+          {signaturesJsx}
+        </div>
+      </div>
+
+      {/* Portada independiente (Página 1) */}
       {includeCoverPage && (
         <CoverPageSheet
           title={title}
@@ -147,81 +314,53 @@ export function ContractPreview({
         />
       )}
 
-      <div
-        ref={sheetRef}
-        className={`relative flex w-full flex-col justify-between border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] ${
-          pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
-        } px-10 py-12 sm:px-16 sm:py-16`}
-      >
-        {/* Divisores visuales entre hojas idénticos al editor y PDF */}
-        {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {
-          const topPx = (idx + 1) * pageHeightPx;
-          const pageNum = idx + 2 + (includeCoverPage ? 1 : 0);
-          return (
-            <div
-              key={idx}
-              aria-hidden="true"
-              style={{ top: `${topPx}px` }}
-              className="pointer-events-none absolute -left-px -right-px z-10 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:border-neutral-800 dark:bg-neutral-950"
-            >
-              Página {pageNum}
-            </div>
-          );
-        })}
-
-        <div>
-          {/* Encabezado de documento */}
+      {/* Hojas paginadas reales con márgenes idénticos al PDF */}
+      {pages.map((page, pageIdx) => {
+        const pageNumber = pageIdx + 1 + (includeCoverPage ? 1 : 0);
+        return (
           <div
-            className="mb-8 flex items-center justify-between border-b-2 pb-4"
-            style={{ borderColor: accentColor }}
+            key={pageIdx}
+            style={{
+              maxWidth: `${geo.widthPx}px`,
+              minHeight: `${geo.heightPx}px`,
+              paddingTop: `${geo.marginTopPx}px`,
+              paddingBottom: `${geo.marginBottomPx}px`,
+            }}
+            className="relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-8 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[70px]"
           >
             <div>
-              <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
-              <p className="text-xs text-neutral-500">
-                {variables.empresa_nombre || "Prismeton"}
-              </p>
-            </div>
-            {logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt="Logo" className="h-12 max-w-[140px] object-contain" />
-            )}
-          </div>
+              {page.showHeader && headerJsx}
 
-          <div
-            className={`contract-prose ${
-              autoClauseNumbers ? "auto-clause-numbers" : ""
-            }`}
-          >
-            {renderNode(resolved, 0)}
-          </div>
-        </div>
+              <div
+                style={{
+                  counterReset: autoClauseNumbers
+                    ? `clause ${page.startClauseCount}`
+                    : undefined,
+                }}
+                className={`contract-prose text-[14px] ${
+                  autoClauseNumbers ? "auto-clause-numbers" : ""
+                }`}
+              >
+                {page.blockIndices.map((blockIdx) =>
+                  renderNode(blocks[blockIdx], blockIdx)
+                )}
+              </div>
 
-        {/* Bloque de firmas y pie legal igual al PDF */}
-        <div className="mt-14 space-y-8">
-          <div className="grid grid-cols-2 gap-8 pt-6">
-            <div className="border-t border-neutral-400 pt-2 text-center">
-              <p className="text-xs font-semibold text-neutral-800">
-                {variables.cliente_nombre || "El Cliente"}
-              </p>
-              <p className="text-[11px] text-neutral-500">Firma del Cliente</p>
+              {page.showSignatures && signaturesJsx}
             </div>
-            <div className="border-t border-neutral-400 pt-2 text-center">
-              <p className="text-xs font-semibold text-neutral-800">
-                {variables.empresa_representante || variables.empresa_nombre || "Prismeton"}
-              </p>
-              <p className="text-[11px] text-neutral-500">
-                Por {variables.empresa_nombre || "Prismeton"}
-              </p>
-            </div>
-          </div>
 
-          {includeLegalNotice && (
-            <footer className="border-t border-neutral-200 pt-4 text-center text-[11px] text-neutral-500">
-              {LEGAL_NOTICE_TEXT}
+            {/* Pie de página dentro del margen inferior igual que el PDF */}
+            <footer className="absolute bottom-6 left-8 right-8 flex items-center justify-between gap-4 border-t border-neutral-200 pt-2.5 text-[10px] text-neutral-500 sm:left-[70px] sm:right-[70px]">
+              <span className="truncate">
+                {includeLegalNotice ? LEGAL_NOTICE_TEXT : variables.empresa_nombre || "Prismeton"}
+              </span>
+              <span className="shrink-0 font-medium text-neutral-400">
+                Página {pageNumber} de {totalPages}
+              </span>
             </footer>
-          )}
-        </div>
-      </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

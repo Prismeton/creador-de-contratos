@@ -35,6 +35,7 @@ import { STANDARD_VARIABLES } from "@/lib/variables/engine";
 import { VariableExtension } from "./VariableExtension";
 import { PageBreakExtension } from "./PageBreakExtension";
 import { CoverPageSheet } from "./CoverPageSheet";
+import { getPageGeometry } from "./pageLayout";
 
 export interface CoverPageConfig {
   enabled: boolean;
@@ -74,7 +75,7 @@ export function ContractEditor({
   const sheetRef = React.useRef<HTMLDivElement | null>(null);
   const [pageCount, setPageCount] = useState(1);
 
-  const pageHeightPx = pageSize === "A4" ? 1123 : 1056;
+  const geo = getPageGeometry(pageSize);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -115,12 +116,12 @@ export function ContractEditor({
     const el = sheetRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const obs = new ResizeObserver(() => {
-      const h = el.scrollHeight;
-      setPageCount(Math.max(1, Math.ceil(h / pageHeightPx)));
+      const usableHeight = Math.max(0, el.scrollHeight - geo.marginTopPx - geo.marginBottomPx);
+      setPageCount(Math.max(1, Math.ceil(usableHeight / geo.contentHeightPx)));
     });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [pageHeightPx]);
+  }, [geo.contentHeightPx, geo.marginTopPx, geo.marginBottomPx]);
 
   if (!editor) {
     return (
@@ -388,29 +389,35 @@ export function ContractEditor({
 
         <div
           ref={sheetRef}
-          className={`relative w-full border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all ${
-            pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
-          } px-10 py-12 sm:px-16 sm:py-16`}
+          style={{
+            maxWidth: `${geo.widthPx}px`,
+            minHeight: `${geo.heightPx}px`,
+            paddingTop: `${geo.marginTopPx}px`,
+            paddingBottom: `${geo.marginBottomPx}px`,
+          }}
+          className="relative w-full border border-neutral-200 bg-white px-8 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all sm:px-[70px]"
         >
-          {/* Divisores visuales entre hojas */}
+          {/* Guías de salto de página sin tapar el texto editable */}
           {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {
-            const topPx = (idx + 1) * pageHeightPx;
+            const topPx = geo.marginTopPx + (idx + 1) * geo.contentHeightPx;
             const pageNum = idx + 2 + (coverPage?.enabled ? 1 : 0);
             return (
               <div
                 key={idx}
                 aria-hidden="true"
                 style={{ top: `${topPx}px` }}
-                className="pointer-events-none absolute -left-px -right-px z-10 flex h-7 items-center justify-center border-y border-neutral-300 bg-[#f1f3f4] text-[10px] font-medium tracking-wide text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:border-neutral-800 dark:bg-neutral-950"
+                className="pointer-events-none absolute left-0 right-0 z-10 border-t border-dashed border-neutral-300"
               >
-                Página {pageNum}
+                <span className="absolute right-2 -top-2.5 rounded bg-neutral-100 px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-neutral-500 ring-1 ring-neutral-200">
+                  Página {pageNum}
+                </span>
               </div>
             );
           })}
 
           <EditorContent
             editor={editor}
-            className={`contract-prose focus:outline-none [&_.ProseMirror]:min-h-[850px] [&_.ProseMirror]:outline-none ${
+            className={`contract-prose text-[14px] focus:outline-none [&_.ProseMirror]:min-h-[880px] [&_.ProseMirror]:outline-none ${
               autoClauseNumbers ? "auto-clause-numbers" : ""
             }`}
           />
