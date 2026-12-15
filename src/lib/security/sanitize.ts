@@ -1,7 +1,6 @@
-import DOMPurify from "isomorphic-dompurify";
 import type { TipTapDocument, TipTapNode } from "@/types/database";
 
-const ALLOWED_TAGS = [
+const ALLOWED_TAGS = new Set([
   "p",
   "br",
   "strong",
@@ -27,9 +26,9 @@ const ALLOWED_TAGS = [
   "hr",
   "span",
   "div",
-];
+]);
 
-const ALLOWED_ATTR = [
+const ALLOWED_ATTR = new Set([
   "class",
   "style",
   "colspan",
@@ -38,7 +37,7 @@ const ALLOWED_ATTR = [
   "data-variable",
   "data-page-break",
   "data-clause-number",
-];
+]);
 
 const ALLOWED_TIPTAP_NODES = new Set([
   "doc",
@@ -68,15 +67,47 @@ const ALLOWED_TIPTAP_MARKS = new Set([
 ]);
 
 /**
- * Sanitiza HTML para prevenir XSS antes de renderizar o exportar.
+ * Sanitiza HTML en servidor/cliente sin depender de jsdom (compatible 100% con Vercel Serverless).
+ * Elimina scripts, iframes, manejadores de eventos on* y atributos peligrosos.
  */
 export function sanitizeHtml(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR,
-    FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input"],
-    FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover"],
+  // 1. Eliminar bloques peligrosos completos (<script>, <style>, <iframe>, <object>, <embed>)
+  let clean = dirty
+    .replace(/<(script|style|iframe|object|embed|form)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|form|input)[^>]*\/?>/gi, "");
+
+  // 2. Filtrar etiquetas y atributos permitidos
+  clean = clean.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (full, rawTag: string, rawAttrs: string) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) {
+      return "";
+    }
+    if (full.startsWith("</")) {
+      return `</${tag}>`;
+    }
+
+    const safeAttrs: string[] = [];
+    const attrRegex = /([a-zA-Z0-9-:]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+    let match: RegExpExecArray | null;
+    while ((match = attrRegex.exec(rawAttrs)) !== null) {
+      const attrName = match[1].toLowerCase();
+      const attrVal = match[2] ?? match[3] ?? match[4] ?? "";
+      if (
+        !attrName.startsWith("on") &&
+        ALLOWED_ATTR.has(attrName) &&
+        !/javascript:|vbscript:|data:/i.test(attrVal)
+      ) {
+        safeAttrs.push(`${attrName}="${attrVal.replace(/"/g, "&quot;")}"`);
+      }
+    }
+
+    const selfClose = full.endsWith("/>") ? " /" : "";
+    return safeAttrs.length > 0
+      ? `<${tag} ${safeAttrs.join(" ")}${selfClose}>`
+      : `<${tag}${selfClose}>`;
   });
+
+  return clean;
 }
 
 /**
