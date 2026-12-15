@@ -1,0 +1,402 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Send,
+  PenTool,
+  Clock,
+  CheckCircle2,
+  Copy,
+  X,
+  Loader2,
+  AlertTriangle,
+  Ban,
+} from "lucide-react";
+import type { Contract } from "@/types/database";
+import {
+  SignatureCapture,
+  type SignatureCaptureValue,
+} from "@/components/signature/SignatureCapture";
+
+interface StatusEvent {
+  id: string;
+  to_status: string;
+  actor_type: string;
+  note: string | null;
+  created_at: string;
+}
+
+interface SigningFlowPanelProps {
+  contract: Contract;
+  hasDefaultSignature: boolean;
+  defaultAdminName: string;
+  missingVariables: string[];
+  onContractUpdated: (c: Contract) => void;
+}
+
+export function SigningFlowPanel({
+  contract,
+  hasDefaultSignature,
+  defaultAdminName,
+  missingVariables,
+  onContractUpdated,
+}: SigningFlowPanelProps) {
+  const [events, setEvents] = useState<StatusEvent[]>([]);
+  const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [adminSignOpen, setAdminSignOpen] = useState(false);
+
+  const [recipientEmail, setRecipientEmail] = useState(
+    contract.variables_values?.cliente_email || ""
+  );
+  const [expirationDays, setExpirationDays] = useState(14);
+  const [sending, setSending] = useState(false);
+  const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
+
+  const [adminName, setAdminName] = useState(defaultAdminName || "Prismeton");
+  const [useDefaultSig, setUseDefaultSig] = useState(hasDefaultSignature);
+  const [sigValue, setSigValue] = useState<SignatureCaptureValue>({
+    signatureType: "drawn",
+    dataUrl: null,
+  });
+  const [signingAdmin, setSigningAdmin] = useState(false);
+
+  const loadEvents = async () => {
+    const res = await fetch(`/api/contracts/${contract.id}/events`);
+    if (res.ok) {
+      const data = await res.json();
+      setEvents(data.events ?? []);
+    }
+  };
+
+  useEffect(() => {
+    loadEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contract.id, contract.status]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    setEmailNotice(null);
+    try {
+      const res = await fetch(`/api/contracts/${contract.id}/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipientEmail, expirationDays }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error ?? "No se pudo enviar el contrato");
+      } else {
+        setGeneratedUrl(data.signingUrl);
+        if (data.emailResult && !data.emailResult.sent) {
+          setEmailNotice(
+            "Correo no enviado (RESEND_API_KEY no configurada). Copia y envía el enlace manualmente."
+          );
+        } else {
+          setEmailNotice("Enlace enviado por correo al cliente.");
+        }
+        if (data.contract) onContractUpdated(data.contract);
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleAdminSign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!useDefaultSig && !sigValue.dataUrl) {
+      alert("Por favor plasma tu firma o selecciona tu firma predeterminada.");
+      return;
+    }
+    setSigningAdmin(true);
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const res = await fetch(`/api/contracts/${contract.id}/admin-sign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          signerName: adminName,
+          useDefaultSignature: useDefaultSig,
+          signatureType: sigValue.signatureType,
+          signatureDataUrl: sigValue.dataUrl ?? undefined,
+          typedFont: sigValue.typedFont,
+          signerTimezone: tz,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error ?? "Error al firmar");
+      } else {
+        setAdminSignOpen(false);
+        if (data.contract) onContractUpdated(data.contract);
+      }
+    } finally {
+      setSigningAdmin(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!confirm("¿Cancelar este contrato y revocar los enlaces activos?")) return;
+    const res = await fetch(`/api/contracts/${contract.id}/cancel`, {
+      method: "POST",
+    });
+    const data = await res.json();
+    if (res.ok && data.contract) {
+      onContractUpdated(data.contract);
+    }
+  };
+
+  return (
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+        <PenTool className="h-4 w-4 text-blue-600" />
+        Firma Remota y Estados
+      </h2>
+
+      <div className="space-y-2">
+        {contract.status === "client_signed" && (
+          <button
+            type="button"
+            onClick={() => setAdminSignOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white hover:bg-amber-600"
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            Firmar como Administrador (Pendiente)
+          </button>
+        )}
+
+        {!["signed", "cancelled", "client_signed"].includes(contract.status) && (
+          <button
+            type="button"
+            onClick={() => {
+              setRecipientEmail(contract.variables_values?.cliente_email || recipientEmail);
+              setGeneratedUrl(null);
+              setSendModalOpen(true);
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {contract.status === "draft" ? "Enviar para firma" : "Reenviar nuevo enlace"}
+          </button>
+        )}
+
+        {contract.status === "signed" && (
+          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>Firmado por ambas partes</span>
+          </div>
+        )}
+
+        {!["signed", "cancelled", "draft"].includes(contract.status) && (
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/40"
+          >
+            <Ban className="h-3.5 w-3.5" /> Cancelar contrato
+          </button>
+        )}
+      </div>
+
+      {/* Historial de eventos */}
+      <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+        <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase text-slate-500">
+          <Clock className="h-3 w-3" /> Historial de estados
+        </p>
+        <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
+          {events.map((ev) => (
+            <div
+              key={ev.id}
+              className="border-l-2 border-blue-500 pl-2.5 text-[11px]"
+            >
+              <p className="font-semibold text-slate-800 dark:text-slate-200">
+                {ev.to_status} ·{" "}
+                <span className="font-normal text-slate-400">
+                  {new Date(ev.created_at).toLocaleString("es-ES", {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </p>
+              {ev.note && (
+                <p className="text-slate-500 dark:text-slate-400">{ev.note}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Modal Enviar enlace */}
+      {sendModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-base font-bold">Enviar contrato para firma</h3>
+              <button
+                type="button"
+                onClick={() => setSendModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {missingVariables.length > 0 && (
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Aún tienes variables sin rellenar:{" "}
+                  <strong>{missingVariables.map((v) => `{{${v}}}`).join(", ")}</strong>
+                </span>
+              </div>
+            )}
+
+            {generatedUrl ? (
+              <div className="space-y-3">
+                {emailNotice && (
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    {emailNotice}
+                  </p>
+                )}
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800">
+                  <input
+                    type="text"
+                    readOnly
+                    value={generatedUrl}
+                    className="flex-1 bg-transparent font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard.writeText(generatedUrl)}
+                    className="inline-flex items-center gap-1 rounded bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white"
+                  >
+                    <Copy className="h-3 w-3" /> Copiar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSend} className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium">
+                    Correo del cliente *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={recipientEmail}
+                    onChange={(e) => setRecipientEmail(e.target.value)}
+                    placeholder="cliente@empresa.com"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">
+                    Expiración del enlace (días)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={expirationDays}
+                    onChange={(e) => setExpirationDays(Number(e.target.value) || 14)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSendModalOpen(false)}
+                    className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium dark:border-slate-700"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  >
+                    {sending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    Generar enlace y enviar
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Firma Administrador */}
+      {adminSignOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={handleAdminSign}
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold">Completar Firma (Administrador)</h3>
+              <button
+                type="button"
+                onClick={() => setAdminSignOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium">
+                Nombre del representante *
+              </label>
+              <input
+                type="text"
+                required
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+
+            {hasDefaultSignature && (
+              <label className="flex items-center gap-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700">
+                <input
+                  type="checkbox"
+                  checked={useDefaultSig}
+                  onChange={(e) => setUseDefaultSig(e.target.checked)}
+                />
+                Usar mi firma predeterminada guardada en Perfil y Ajustes
+              </label>
+            )}
+
+            {!useDefaultSig && (
+              <SignatureCapture
+                defaultName={adminName}
+                onChange={(val) => setSigValue(val)}
+              />
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setAdminSignOpen(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium dark:border-slate-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={signingAdmin}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {signingAdmin && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Firmar y Finalizar Contrato
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

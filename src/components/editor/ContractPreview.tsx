@@ -1,0 +1,154 @@
+"use client";
+
+import React from "react";
+import {
+  LEGAL_NOTICE_TEXT,
+  type BrandSettings,
+  type ContractTheme,
+  type PageSize,
+  type TipTapDocument,
+  type TipTapNode,
+} from "@/types/database";
+import { substituteVariablesInTipTap } from "@/lib/variables/engine";
+
+interface ContractPreviewProps {
+  title: string;
+  content: TipTapDocument;
+  variables: Record<string, string>;
+  pageSize: PageSize;
+  theme: ContractTheme;
+  includeLegalNotice: boolean;
+  autoClauseNumbers?: boolean;
+  logoUrl?: string | null;
+  brandSettings?: BrandSettings;
+}
+
+function renderInlineMarks(node: TipTapNode, key: number): React.ReactNode {
+  let el: React.ReactNode = node.text ?? "";
+  if (node.marks) {
+    for (const mark of node.marks) {
+      if (mark.type === "bold") el = <strong>{el}</strong>;
+      else if (mark.type === "italic") el = <em>{el}</em>;
+      else if (mark.type === "underline") el = <u>{el}</u>;
+      else if (mark.type === "strike") el = <s>{el}</s>;
+    }
+  }
+  return <React.Fragment key={key}>{el}</React.Fragment>;
+}
+
+function renderNode(node: TipTapNode, key: number): React.ReactNode {
+  const children = node.content?.map((child, idx) => renderNode(child, idx));
+  const align = node.attrs?.textAlign as React.CSSProperties["textAlign"] | undefined;
+  const style: React.CSSProperties = align ? { textAlign: align } : {};
+
+  switch (node.type) {
+    case "doc":
+      return <>{children}</>;
+    case "paragraph":
+      return (
+        <p key={key} style={style}>
+          {children && children.length > 0 ? children : <br />}
+        </p>
+      );
+    case "text":
+      return renderInlineMarks(node, key);
+    case "heading": {
+      const level = Number(node.attrs?.level ?? 2);
+      if (level === 1) return <h1 key={key} style={style}>{children}</h1>;
+      if (level === 3) return <h3 key={key} style={style}>{children}</h3>;
+      return <h2 key={key} style={style}>{children}</h2>;
+    }
+    case "bulletList":
+      return <ul key={key}>{children}</ul>;
+    case "orderedList":
+      return <ol key={key}>{children}</ol>;
+    case "listItem":
+      return <li key={key}>{children}</li>;
+    case "blockquote":
+      return <blockquote key={key}>{children}</blockquote>;
+    case "horizontalRule":
+      return <hr key={key} className="my-4 border-slate-300" />;
+    case "hardBreak":
+      return <br key={key} />;
+    case "pageBreak":
+      return <div key={key} className="contract-page-break" />;
+    case "table":
+      return (
+        <table key={key}>
+          <tbody>{children}</tbody>
+        </table>
+      );
+    case "tableRow":
+      return <tr key={key}>{children}</tr>;
+    case "tableHeader":
+      return <th key={key}>{children}</th>;
+    case "tableCell":
+      return <td key={key}>{children}</td>;
+    default:
+      return <React.Fragment key={key}>{children}</React.Fragment>;
+  }
+}
+
+export function ContractPreview({
+  title,
+  content,
+  variables,
+  pageSize,
+  theme,
+  includeLegalNotice,
+  autoClauseNumbers = true,
+  logoUrl,
+  brandSettings,
+}: ContractPreviewProps) {
+  const resolved = substituteVariablesInTipTap(content, variables);
+  const accentColor =
+    theme === "prismeton"
+      ? brandSettings?.accentColor ?? "#2563eb"
+      : theme === "modern"
+      ? "#0284c7"
+      : "#0f172a";
+
+  return (
+    <div className="flex justify-center rounded-xl bg-slate-200/70 p-4 sm:p-8 dark:bg-slate-900/60">
+      <div
+        className={`flex w-full flex-col justify-between bg-white text-slate-900 shadow-lg ${
+          pageSize === "A4" ? "max-w-[794px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
+        } px-8 py-10 sm:px-14 sm:py-14`}
+      >
+        <div>
+          {/* Encabezado de documento */}
+          <div
+            className="mb-8 flex items-center justify-between border-b-2 pb-4"
+            style={{ borderColor: accentColor }}
+          >
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">{title}</h1>
+              <p className="text-xs text-slate-500">
+                {variables.empresa_nombre || "Prismeton"} · Vista previa
+              </p>
+            </div>
+            {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt="Logo" className="h-12 max-w-[140px] object-contain" />
+            )}
+          </div>
+
+          <div
+            className={`contract-prose ${
+              autoClauseNumbers ? "auto-clause-numbers" : ""
+            }`}
+          >
+            {renderNode(resolved, 0)}
+          </div>
+        </div>
+
+        {/* Pie legal */}
+        {includeLegalNotice && (
+          <footer className="mt-12 border-t border-slate-200 pt-4 text-center text-[11px] text-slate-500">
+            {LEGAL_NOTICE_TEXT}
+          </footer>
+        )}
+      </div>
+    </div>
+  );
+}

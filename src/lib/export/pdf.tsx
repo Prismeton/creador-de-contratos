@@ -1,0 +1,478 @@
+import React from "react";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  Image,
+  renderToBuffer,
+} from "@react-pdf/renderer";
+import {
+  LEGAL_NOTICE_TEXT,
+  type ContractSignature,
+  type ContractTheme,
+  type PageSize,
+  type TipTapDocument,
+  type TipTapNode,
+} from "@/types/database";
+import { substituteVariablesInTipTap } from "@/lib/variables/engine";
+
+export interface SignatureWithBuffer extends ContractSignature {
+  imageBuffer?: Buffer | null;
+}
+
+interface PdfExportOptions {
+  contractId?: string;
+  title: string;
+  companyName: string;
+  content: TipTapDocument;
+  variables: Record<string, string>;
+  pageSize: PageSize;
+  theme: ContractTheme;
+  includeLegalNotice: boolean;
+  autoClauseNumbers?: boolean;
+  logoBuffer?: Buffer | null;
+  accentColor?: string;
+  documentHash?: string | null;
+  signatures?: SignatureWithBuffer[];
+}
+
+const styles = StyleSheet.create({
+  page: {
+    paddingTop: 48,
+    paddingBottom: 60,
+    paddingHorizontal: 52,
+    fontFamily: "Helvetica",
+    fontSize: 10.5,
+    color: "#1e293b",
+    lineHeight: 1.55,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1.5,
+    paddingBottom: 10,
+    marginBottom: 18,
+  },
+  headerTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  headerSub: {
+    fontSize: 8.5,
+    color: "#64748b",
+    marginTop: 2,
+  },
+  logo: {
+    width: 90,
+    height: 36,
+    objectFit: "contain",
+  },
+  h1: {
+    fontSize: 15,
+    fontWeight: "bold",
+    marginTop: 8,
+    marginBottom: 10,
+    color: "#0f172a",
+  },
+  h2: {
+    fontSize: 12,
+    fontWeight: "bold",
+    marginTop: 14,
+    marginBottom: 6,
+    color: "#0f172a",
+  },
+  h3: {
+    fontSize: 11,
+    fontWeight: "bold",
+    marginTop: 10,
+    marginBottom: 4,
+    color: "#1e293b",
+  },
+  paragraph: {
+    marginBottom: 7,
+  },
+  listItem: {
+    flexDirection: "row",
+    marginBottom: 4,
+    paddingLeft: 10,
+  },
+  listBullet: {
+    width: 14,
+    fontWeight: "bold",
+  },
+  listContent: {
+    flex: 1,
+  },
+  table: {
+    marginVertical: 10,
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+  },
+  tableRow: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: "#cbd5e1",
+  },
+  tableCell: {
+    flex: 1,
+    padding: 5,
+    borderRightWidth: 1,
+    borderRightColor: "#cbd5e1",
+    fontSize: 9.5,
+  },
+  tableHeader: {
+    backgroundColor: "#f8fafc",
+    fontWeight: "bold",
+  },
+  signatureBlock: {
+    marginTop: 32,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 24,
+  },
+  signatureCol: {
+    flex: 1,
+    borderTopWidth: 1,
+    borderTopColor: "#94a3b8",
+    paddingTop: 6,
+    alignItems: "center",
+  },
+  signatureImg: {
+    width: 130,
+    height: 48,
+    objectFit: "contain",
+    marginBottom: 4,
+  },
+  sealBadge: {
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: "#ecfdf5",
+    borderWidth: 0.75,
+    borderColor: "#10b981",
+    borderRadius: 3,
+    fontSize: 7,
+    color: "#047857",
+    fontWeight: "bold",
+  },
+  signatureLabel: {
+    fontSize: 9,
+    color: "#475569",
+  },
+  certCard: {
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 4,
+    padding: 12,
+    marginBottom: 12,
+    backgroundColor: "#f8fafc",
+  },
+  certRow: {
+    fontSize: 8.5,
+    marginBottom: 3,
+    color: "#334155",
+  },
+  footer: {
+    position: "absolute",
+    bottom: 24,
+    left: 52,
+    right: 52,
+    borderTopWidth: 0.5,
+    borderTopColor: "#cbd5e1",
+    paddingTop: 6,
+    textAlign: "center",
+    fontSize: 7.5,
+    color: "#64748b",
+  },
+});
+
+function extractPlainText(node: TipTapNode): string {
+  if (typeof node.text === "string") return node.text;
+  if (!node.content) return "";
+  return node.content.map(extractPlainText).join("");
+}
+
+function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
+  if (!nodes || nodes.length === 0) return " ";
+  return nodes.map((node, idx) => {
+    if (node.type === "hardBreak") {
+      return "\n";
+    }
+    const text = node.text ?? extractPlainText(node);
+    const marks = node.marks ?? [];
+    const isBold = marks.some((m) => m.type === "bold");
+    const isItalic = marks.some((m) => m.type === "italic");
+    const isUnderline = marks.some((m) => m.type === "underline");
+
+    const fontFamily =
+      isBold && isItalic
+        ? "Helvetica-BoldOblique"
+        : isBold
+        ? "Helvetica-Bold"
+        : isItalic
+        ? "Helvetica-Oblique"
+        : "Helvetica";
+
+    return (
+      <Text
+        key={idx}
+        style={{
+          fontFamily,
+          textDecoration: isUnderline ? "underline" : undefined,
+        }}
+      >
+        {text}
+      </Text>
+    );
+  });
+}
+
+function bufferToImageSrc(buf: Buffer): string {
+  const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const mime = isJpeg ? "image/jpeg" : "image/png";
+  return `data:${mime};base64,${buf.toString("base64")}`;
+}
+
+function getAlignStyle(node: TipTapNode): "left" | "center" | "right" | "justify" {
+  const align = node.attrs?.textAlign;
+  if (align === "center" || align === "right" || align === "justify") {
+    return align;
+  }
+  return "left";
+}
+
+export async function generateContractPdfBuffer(options: PdfExportOptions): Promise<Buffer> {
+  const resolved = substituteVariablesInTipTap(options.content, options.variables);
+  const borderColor =
+    options.theme === "prismeton"
+      ? options.accentColor ?? "#2563eb"
+      : options.theme === "modern"
+      ? "#0284c7"
+      : "#0f172a";
+
+  let clauseCounter = 0;
+
+  const renderBlock = (node: TipTapNode, idx: number): React.ReactNode => {
+    const textAlign = getAlignStyle(node);
+
+    switch (node.type) {
+      case "heading": {
+        const level = Number(node.attrs?.level ?? 2);
+        if (level === 1) {
+          return (
+            <Text key={idx} style={[styles.h1, { textAlign }]}>
+              {renderTextRuns(node.content)}
+            </Text>
+          );
+        }
+        if (level === 3) {
+          return (
+            <Text key={idx} style={[styles.h3, { textAlign }]}>
+              {renderTextRuns(node.content)}
+            </Text>
+          );
+        }
+        clauseCounter += 1;
+        const prefix = options.autoClauseNumbers !== false ? `${clauseCounter}. ` : "";
+        return (
+          <Text key={idx} style={[styles.h2, { textAlign }]}>
+            {prefix}
+            {renderTextRuns(node.content)}
+          </Text>
+        );
+      }
+
+      case "paragraph":
+        return (
+          <Text key={idx} style={[styles.paragraph, { textAlign }]}>
+            {renderTextRuns(node.content)}
+          </Text>
+        );
+
+      case "bulletList":
+        return (
+          <View key={idx} style={{ marginBottom: 6 }}>
+            {node.content?.map((li, liIdx) => (
+              <View key={liIdx} style={styles.listItem}>
+                <Text style={styles.listBullet}>•</Text>
+                <Text style={styles.listContent}>{extractPlainText(li)}</Text>
+              </View>
+            ))}
+          </View>
+        );
+
+      case "orderedList":
+        return (
+          <View key={idx} style={{ marginBottom: 6 }}>
+            {node.content?.map((li, liIdx) => (
+              <View key={liIdx} style={styles.listItem}>
+                <Text style={styles.listBullet}>{liIdx + 1}.</Text>
+                <Text style={styles.listContent}>{extractPlainText(li)}</Text>
+              </View>
+            ))}
+          </View>
+        );
+
+      case "table":
+        return (
+          <View key={idx} style={styles.table}>
+            {node.content?.map((row, rIdx) => (
+              <View key={rIdx} style={styles.tableRow}>
+                {row.content?.map((cell, cIdx) => (
+                  <Text
+                    key={cIdx}
+                    style={[
+                      styles.tableCell,
+                      cell.type === "tableHeader" ? styles.tableHeader : {},
+                    ]}
+                  >
+                    {extractPlainText(cell)}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        );
+
+      case "pageBreak":
+        return <View key={idx} break />;
+
+      case "horizontalRule":
+        return (
+          <View
+            key={idx}
+            style={{ borderBottomWidth: 1, borderBottomColor: "#cbd5e1", marginVertical: 10 }}
+          />
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const clientSig = options.signatures?.find((s) => s.signer_role === "client");
+  const adminSig = options.signatures?.find((s) => s.signer_role === "admin");
+
+  const docElement = (
+    <Document title={options.title} author={options.companyName}>
+      <Page size={options.pageSize} style={styles.page}>
+        <View style={[styles.header, { borderBottomColor: borderColor }]}>
+          <View>
+            <Text style={styles.headerTitle}>{options.title}</Text>
+            <Text style={styles.headerSub}>{options.companyName}</Text>
+          </View>
+          {options.logoBuffer && (
+            // eslint-disable-next-line jsx-a11y/alt-text
+            <Image src={bufferToImageSrc(options.logoBuffer)} style={styles.logo} />
+          )}
+        </View>
+
+        <View>{resolved.content.map(renderBlock)}</View>
+
+        {/* Bloque de firmas */}
+        <View style={styles.signatureBlock} wrap={false}>
+          <View style={styles.signatureCol}>
+            {clientSig?.imageBuffer && (
+              // eslint-disable-next-line jsx-a11y/alt-text
+              <Image src={bufferToImageSrc(clientSig.imageBuffer)} style={styles.signatureImg} />
+            )}
+            <Text style={styles.signatureLabel}>
+              {clientSig?.signer_name || options.variables.cliente_nombre || "El Cliente"}
+            </Text>
+            <Text style={styles.headerSub}>Firma del Cliente</Text>
+            {clientSig && (
+              <Text style={styles.sealBadge}>
+                FIRMADO · {new Date(clientSig.signed_at_utc).toISOString().slice(0, 16).replace("T", " ")} UTC
+              </Text>
+            )}
+          </View>
+          <View style={styles.signatureCol}>
+            {adminSig?.imageBuffer && (
+              // eslint-disable-next-line jsx-a11y/alt-text
+              <Image src={bufferToImageSrc(adminSig.imageBuffer)} style={styles.signatureImg} />
+            )}
+            <Text style={styles.signatureLabel}>
+              {adminSig?.signer_name ||
+                options.variables.empresa_representante ||
+                options.companyName}
+            </Text>
+            <Text style={styles.headerSub}>Por {options.companyName}</Text>
+            {adminSig && (
+              <Text style={styles.sealBadge}>
+                FIRMADO · {new Date(adminSig.signed_at_utc).toISOString().slice(0, 16).replace("T", " ")} UTC
+              </Text>
+            )}
+          </View>
+        </View>
+
+        {options.includeLegalNotice && (
+          <Text style={styles.footer} fixed>
+            {LEGAL_NOTICE_TEXT}
+          </Text>
+        )}
+      </Page>
+
+      {/* Página de Certificado de Firma Electrónica */}
+      {options.signatures && options.signatures.length > 0 && (
+        <Page size={options.pageSize} style={styles.page}>
+          <View style={[styles.header, { borderBottomColor: borderColor }]}>
+            <View>
+              <Text style={styles.headerTitle}>Certificado de Firma Electrónica</Text>
+              <Text style={styles.headerSub}>
+                Registro de auditoría e integridad · {options.companyName}
+              </Text>
+            </View>
+            <Text style={styles.sealBadge}>DOCUMENTO VERIFICADO</Text>
+          </View>
+
+          <View style={styles.certCard}>
+            <Text style={[styles.certRow, { fontWeight: "bold", fontSize: 9.5 }]}>
+              Documento: {options.title}
+            </Text>
+            {options.contractId && (
+              <Text style={styles.certRow}>ID de Contrato: {options.contractId}</Text>
+            )}
+            <Text style={styles.certRow}>
+              Hash SHA-256 del documento: {options.documentHash || "N/A"}
+            </Text>
+          </View>
+
+          {options.signatures.map((sig) => (
+            <View key={sig.id} style={styles.certCard} wrap={false}>
+              <Text style={[styles.certRow, { fontWeight: "bold", fontSize: 9.5 }]}>
+                Firmante ({sig.signer_role === "client" ? "Cliente" : "Administrador"}):{" "}
+                {sig.signer_name}
+              </Text>
+              <Text style={styles.certRow}>Correo: {sig.signer_email}</Text>
+              <Text style={styles.certRow}>Método de firma: {sig.signature_type}</Text>
+              <Text style={styles.certRow}>
+                Fecha y hora (UTC): {new Date(sig.signed_at_utc).toISOString()}
+              </Text>
+              <Text style={styles.certRow}>Zona horaria: {sig.signer_timezone}</Text>
+              <Text style={styles.certRow}>Dirección IP: {sig.ip_address}</Text>
+              <Text style={styles.certRow}>Dispositivo y navegador: {sig.device_info}</Text>
+              <Text style={styles.certRow}>
+                Consentimiento: {sig.consent_accepted ? "Aceptado" : "No"} — &quot;
+                {sig.consent_text}&quot;
+              </Text>
+              <Text style={styles.certRow}>Hash al firmar: {sig.document_hash_sha256}</Text>
+            </View>
+          ))}
+
+          {options.includeLegalNotice && (
+            <Text style={styles.footer} fixed>
+              {LEGAL_NOTICE_TEXT}
+            </Text>
+          )}
+        </Page>
+      )}
+    </Document>
+  );
+
+  const uint8 = await renderToBuffer(docElement);
+  return Buffer.from(uint8);
+}

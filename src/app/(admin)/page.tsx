@@ -1,0 +1,394 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  PlusCircle,
+  FileText,
+  Loader2,
+  Trash2,
+  Lock,
+  ExternalLink,
+  AlertCircle,
+  Copy,
+  Download,
+  Archive,
+  ArchiveRestore,
+  Search,
+  Clock,
+} from "lucide-react";
+import type { Client, ContractStatus, PageSize } from "@/types/database";
+
+interface ContractListItem {
+  id: string;
+  title: string;
+  status: ContractStatus;
+  is_archived: boolean;
+  page_size: PageSize;
+  current_version: number;
+  is_locked: boolean;
+  updated_at: string;
+  client?: { id: string; name: string; company_name: string } | null;
+  signing_links?: Array<{ expires_at: string; revoked_at: string | null }>;
+}
+
+const STATUS_LABELS: Record<ContractStatus, { label: string; cls: string }> = {
+  draft: {
+    label: "Borrador",
+    cls: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
+  sent: {
+    label: "Enviado",
+    cls: "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+  },
+  viewed: {
+    label: "Visto",
+    cls: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  },
+  client_signed: {
+    label: "Pendiente de mi firma",
+    cls: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  },
+  signed: {
+    label: "Firmado",
+    cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+  },
+  rejected: {
+    label: "Rechazado",
+    cls: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+  },
+  expired: {
+    label: "Expirado",
+    cls: "bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300",
+  },
+  cancelled: {
+    label: "Cancelado",
+    cls: "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+  },
+};
+
+function isExpiringSoon(c: ContractListItem): boolean {
+  if (!["sent", "viewed"].includes(c.status)) return false;
+  const active = (c.signing_links ?? []).find((l) => !l.revoked_at);
+  if (!active) return false;
+  const hours = (new Date(active.expires_at).getTime() - Date.now()) / (1000 * 60 * 60);
+  return hours > 0 && hours <= 48;
+}
+
+export default function ContractsDashboardPage() {
+  const router = useRouter();
+  const [contracts, setContracts] = useState<ContractListItem[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [clientFilter, setClientFilter] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [includeArchived, setIncludeArchived] = useState(false);
+
+  const loadContracts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set("q", q.trim());
+      if (statusFilter) params.set("status", statusFilter);
+      if (clientFilter) params.set("clientId", clientFilter);
+      if (fromDate) params.set("fromDate", fromDate);
+      if (toDate) params.set("toDate", toDate);
+      if (includeArchived) params.set("includeArchived", "true");
+
+      const res = await fetch(`/api/contracts?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "No se pudieron cargar los contratos.");
+      } else {
+        setContracts(data.contracts ?? []);
+      }
+    } catch {
+      setError("Error de conexión al cargar contratos.");
+    } finally {
+      setLoading(false);
+    }
+  }, [q, statusFilter, clientFilter, fromDate, toDate, includeArchived]);
+
+  useEffect(() => {
+    fetch("/api/clients")
+      .then((r) => r.json())
+      .then((d) => setClients(d.clients ?? []))
+      .catch(() => null);
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      loadContracts();
+    }, 250);
+    return () => clearTimeout(t);
+  }, [loadContracts]);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("¿Eliminar este borrador de contrato?")) return;
+    const res = await fetch(`/api/contracts/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setContracts((prev) => prev.filter((c) => c.id !== id));
+    }
+  };
+
+  const handleDuplicate = async (id: string) => {
+    const res = await fetch(`/api/contracts/${id}/duplicate`, { method: "POST" });
+    const data = await res.json();
+    if (res.ok && data.contract?.id) {
+      router.push(`/contracts/${data.contract.id}`);
+    }
+  };
+
+  const handleToggleArchive = async (c: ContractListItem) => {
+    const res = await fetch(`/api/contracts/${c.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_archived: !c.is_archived }),
+    });
+    if (res.ok) {
+      await loadContracts();
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Contratos
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Gestiona borradores, envíos, firmas pendientes, descargas y archivo.
+          </p>
+        </div>
+        <Link
+          href="/contracts/new"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          <PlusCircle className="h-4 w-4" />
+          Nuevo contrato
+        </Link>
+      </div>
+
+      {/* Barra de búsqueda y filtros */}
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="relative lg:col-span-2">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Buscar por título..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+        </div>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+        >
+          <option value="">Todos los estados</option>
+          {Object.entries(STATUS_LABELS).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={clientFilter}
+          onChange={(e) => setClientFilter(e.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+        >
+          <option value="">Todos los clientes</option>
+          {clients.map((cli) => (
+            <option key={cli.id} value={cli.id}>
+              {cli.name}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex items-center justify-between gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={includeArchived}
+              onChange={(e) => setIncludeArchived(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Archivados
+          </label>
+        </div>
+
+        <div className="flex items-center gap-2 lg:col-span-2">
+          <span className="text-[11px] text-slate-500">Desde:</span>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+          <span className="text-[11px] text-slate-500">Hasta:</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+          />
+        </div>
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex h-56 items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        </div>
+      ) : contracts.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-700 dark:bg-slate-900">
+          <FileText className="mb-3 h-10 w-10 text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            No se encontraron contratos
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+            Ajusta los filtros o crea un nuevo contrato manual, con plantilla o con IA.
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Título</th>
+                <th className="px-4 py-3 font-semibold">Cliente</th>
+                <th className="px-4 py-3 font-semibold">Estado</th>
+                <th className="px-4 py-3 font-semibold">Versión</th>
+                <th className="px-4 py-3 font-semibold">Actualizado</th>
+                <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              {contracts.map((c) => {
+                const badge = STATUS_LABELS[c.status] ?? STATUS_LABELS.draft;
+                const expiringSoon = isExpiringSoon(c);
+                return (
+                  <tr
+                    key={c.id}
+                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  >
+                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                      <Link
+                        href={`/contracts/${c.id}`}
+                        className="flex items-center gap-2 hover:text-blue-600"
+                      >
+                        {c.is_locked && (
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        )}
+                        <span className="truncate max-w-[260px]">{c.title}</span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                      {c.client ? (
+                        <span>
+                          {c.client.name}
+                          {c.client.company_name ? ` (${c.client.company_name})` : ""}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.cls}`}
+                        >
+                          {badge.label}
+                        </span>
+                        {expiringSoon && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+                            <Clock className="h-3 w-3" /> Por expirar
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      v{c.current_version} · {c.page_size}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                      {new Date(c.updated_at).toLocaleDateString("es-ES", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <Link
+                          href={`/contracts/${c.id}`}
+                          title="Abrir"
+                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-800"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicate(c.id)}
+                          title="Duplicar"
+                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <Copy className="h-4 w-4" />
+                        </button>
+                        <a
+                          href={`/api/contracts/${c.id}/export/pdf`}
+                          title="Descargar PDF"
+                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <Download className="h-4 w-4" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleArchive(c)}
+                          title={c.is_archived ? "Restaurar" : "Archivar"}
+                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          {c.is_archived ? (
+                            <ArchiveRestore className="h-4 w-4" />
+                          ) : (
+                            <Archive className="h-4 w-4" />
+                          )}
+                        </button>
+                        {!c.is_locked && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(c.id)}
+                            title="Eliminar borrador"
+                            className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
