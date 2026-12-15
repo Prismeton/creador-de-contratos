@@ -19,17 +19,28 @@ export function isAllowedAdminEmail(email: string | undefined | null): boolean {
  * Obtiene el usuario administrador autenticado actual o null si no está autorizado.
  */
 export async function getAuthenticatedAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user || !isAllowedAdminEmail(user.email)) {
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  ) {
     return null;
   }
 
-  return user;
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user || !isAllowedAdminEmail(user.email)) {
+      return null;
+    }
+
+    return user;
+  } catch {
+    return null;
+  }
 }
 
 /**
