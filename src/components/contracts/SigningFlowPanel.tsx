@@ -90,8 +90,11 @@ export function SigningFlowPanel({
       } else {
         setGeneratedUrl(data.signingUrl);
         if (data.emailResult && !data.emailResult.sent) {
+          const reason = data.emailResult.reason as string | undefined;
           setEmailNotice(
-            "Correo no enviado (RESEND_API_KEY no configurada). Copia y envía el enlace manualmente."
+            reason === "EMAIL_NOT_CONFIGURED"
+              ? "Correo no enviado (RESEND_API_KEY no configurada). Copia y envía el enlace manualmente."
+              : `No se pudo enviar el correo (${reason ?? "Error de Resend"}). Copia y envía el enlace manualmente.`
           );
         } else {
           setEmailNotice("Enlace enviado por correo al cliente.");
