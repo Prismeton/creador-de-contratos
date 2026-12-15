@@ -174,7 +174,7 @@ export function SigningFlowPanel({
               setGeneratedUrl(null);
               setSendModalOpen(true);
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <Send className="h-3.5 w-3.5" />
             {contract.status === "draft" ? "Enviar para firma" : "Reenviar nuevo enlace"}

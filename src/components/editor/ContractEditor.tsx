@@ -137,10 +137,10 @@ export function ContractEditor({
       disabled={!editable}
       onClick={onClick}
       title={title}
-      className={`rounded p-1.5 transition-colors disabled:opacity-40 ${
+      className={`rounded-md p-1.5 transition-colors disabled:opacity-40 ${
         active
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"
-          : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+          : "text-neutral-700 hover:bg-neutral-200/70 dark:text-neutral-300 dark:hover:bg-neutral-800"
       }`}
     >
       {children}
@@ -148,9 +148,9 @@ export function ContractEditor({
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Barra de herramientas */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex flex-col gap-3">
+      {/* Barra de herramientas estilo Google Docs */}
+      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-0.5 rounded-full border border-neutral-200 bg-[#f0f4f9] px-3 py-1.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <ToolbarBtn
           active={editor.isActive("bold")}
           onClick={() => editor.chain().focus().toggleBold().run()}
@@ -280,20 +280,20 @@ export function ContractEditor({
             type="button"
             disabled={!editable}
             onClick={() => setVarMenuOpen(!varMenuOpen)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-40 dark:bg-blue-950/60 dark:text-blue-300"
+            className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-40 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <Braces className="h-3.5 w-3.5" />
             Variable
           </button>
 
           {varMenuOpen && (
-            <div className="absolute left-0 top-10 z-30 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+            <div className="absolute left-0 top-10 z-30 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
               <input
                 type="text"
                 placeholder="Buscar variable..."
                 value={varFilter}
                 onChange={(e) => setVarFilter(e.target.value)}
-                className="mb-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="mb-2 w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
               />
               <div className="max-h-48 space-y-1 overflow-y-auto">
                 {allSuggestions.map((v) => (
@@ -301,29 +301,29 @@ export function ContractEditor({
                     key={v.key}
                     type="button"
                     onClick={() => insertVariable(v.key)}
-                    className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
-                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                    <span className="font-medium text-neutral-800 dark:text-neutral-200">
                       {v.label}
                     </span>
-                    <span className="font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                    <span className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
                       {`{{${v.key}}}`}
                     </span>
                   </button>
                 ))}
               </div>
-              <div className="mt-2 flex gap-1.5 border-t border-slate-200 pt-2 dark:border-slate-700">
+              <div className="mt-2 flex gap-1.5 border-t border-neutral-200 pt-2 dark:border-neutral-700">
                 <input
                   type="text"
                   placeholder="nueva_variable"
                   value={newVarName}
                   onChange={(e) => setNewVarName(e.target.value)}
-                  className="flex-1 rounded border border-slate-200 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  className="flex-1 rounded border border-neutral-200 px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 />
                 <button
                   type="button"
                   onClick={() => insertVariable(newVarName)}
-                  className="rounded bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                  className="rounded bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
                 >
                   Crear
                 </button>
@@ -332,7 +332,7 @@ export function ContractEditor({
           )}
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-0.5">
           <ToolbarBtn onClick={() => editor.chain().focus().undo().run()} title="Deshacer">
             <Undo2 className="h-4 w-4" />
           </ToolbarBtn>
@@ -342,12 +342,12 @@ export function ContractEditor({
         </div>
       </div>
 
-      {/* Contenedor tipo hoja A4 / Carta */}
-      <div className="flex justify-center rounded-xl bg-slate-200/70 p-4 sm:p-8 dark:bg-slate-900/60">
+      {/* Contenedor tipo hoja A4 / Carta estilo Google Docs */}
+      <div className="flex justify-center rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
         <div
-          className={`w-full bg-white text-slate-900 shadow-lg transition-all ${
-            pageSize === "A4" ? "max-w-[794px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
-          } px-8 py-10 sm:px-14 sm:py-14`}
+          className={`w-full border border-neutral-200 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all ${
+            pageSize === "A4" ? "max-w-[816px] min-h-[1123px]" : "max-w-[816px] min-h-[1056px]"
+          } px-10 py-12 sm:px-16 sm:py-16`}
         >
           <EditorContent
             editor={editor}

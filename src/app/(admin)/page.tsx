@@ -170,7 +170,7 @@ export default function ContractsDashboardPage() {
         </div>
         <Link
           href="/contracts/new"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           <PlusCircle className="h-4 w-4" />
           Nuevo contrato

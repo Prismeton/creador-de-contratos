@@ -108,7 +108,7 @@ export default function ClientsPage() {
         <button
           type="button"
           onClick={() => setForm(EMPTY_CLIENT)}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           <Plus className="h-4 w-4" />
           Nuevo cliente

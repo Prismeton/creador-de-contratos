@@ -297,14 +297,14 @@ export default function ContractWorkspacePage() {
             <History className="h-3.5 w-3.5" /> v{contract.current_version}
           </button>
 
-          <div className="flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+          <div className="flex rounded-lg border border-neutral-200 p-0.5 dark:border-neutral-700">
             <button
               type="button"
               onClick={() => setMode("edit")}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
                 mode === "edit"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-300"
+                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                  : "text-neutral-600 dark:text-neutral-300"
               }`}
             >
               <Edit3 className="h-3.5 w-3.5" /> Editar
@@ -314,8 +314,8 @@ export default function ContractWorkspacePage() {
               onClick={() => setMode("preview")}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
                 mode === "preview"
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-300"
+                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                  : "text-neutral-600 dark:text-neutral-300"
               }`}
             >
               <Eye className="h-3.5 w-3.5" /> Vista previa
@@ -326,7 +326,7 @@ export default function ContractWorkspacePage() {
             <button
               type="button"
               onClick={() => persistDraft(contract)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <Save className="h-3.5 w-3.5" /> Guardar
             </button>
@@ -334,13 +334,13 @@ export default function ContractWorkspacePage() {
 
           <a
             href={`/api/contracts/${contract.id}/export/pdf`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
           >
             <Download className="h-3.5 w-3.5" /> PDF
           </a>
           <a
             href={`/api/contracts/${contract.id}/export/docx`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
           >
             <FileText className="h-3.5 w-3.5" /> Word
           </a>

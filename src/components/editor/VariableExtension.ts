@@ -43,7 +43,7 @@ export const VariableExtension = Node.create<VariableOptions>({
       mergeAttributes(
         {
           class:
-            "inline-flex items-center rounded bg-blue-100 px-1.5 py-0.5 font-mono text-xs font-medium text-blue-800 border border-blue-200",
+            "inline-flex items-center rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs font-medium text-neutral-900 border border-neutral-300",
         },
         HTMLAttributes
       ),

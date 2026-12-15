@@ -251,7 +251,7 @@ export default function TemplatesPage() {
               content_json: EMPTY_DOC,
             })
           }
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           <Plus className="h-4 w-4" />
           Nueva plantilla
@@ -311,7 +311,7 @@ export default function TemplatesPage() {
                 <button
                   type="button"
                   onClick={() => handleUseTemplate(t)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
                 >
                   <FilePlus className="h-3.5 w-3.5" /> Usar
                 </button>
