@@ -60,44 +60,68 @@ export async function POST(
     );
     const customMsg = parsed.data.message?.trim();
 
-    const emailResult = await sendEmail({
-      to: uniqueRecipients,
-      subject: `${companyName} — Documento PDF: ${contract.title}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #171717;">
-          <h2>Documento adjunto: ${contract.title}</h2>
-          ${
-            customMsg
-              ? `<p style="white-space: pre-line;">${customMsg.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`
-              : `<p><strong>${companyName}</strong> te envía adjunto el documento <strong>${contract.title}</strong> en formato PDF.</p>`
-          }
-          ${
-            contract.document_hash
-              ? `<p style="font-size: 12px; color: #525252;">Hash SHA-256: <code>${contract.document_hash}</code></p>`
-              : ""
-          }
-        </div>
-      `,
-      attachments: [
-        {
-          filename: safeFilename(contract.title, "pdf"),
-          content: pdfBuffer,
-        },
-      ],
-    });
+    const sentTo: string[] = [];
+    const failed: Array<{ email: string; reason: string }> = [];
 
-    if (emailResult.sent) {
+    for (const recipient of uniqueRecipients) {
+      const res = await sendEmail({
+        to: recipient,
+        subject: `${companyName} — Documento PDF: ${contract.title}`,
+        html: `
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #171717;">
+            <h2>Documento adjunto: ${contract.title}</h2>
+            ${
+              customMsg
+                ? `<p style="white-space: pre-line;">${customMsg.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`
+                : `<p><strong>${companyName}</strong> te envía adjunto el documento <strong>${contract.title}</strong> en formato PDF.</p>`
+            }
+            ${
+              contract.document_hash
+                ? `<p style="font-size: 12px; color: #525252;">Hash SHA-256: <code>${contract.document_hash}</code></p>`
+                : ""
+            }
+          </div>
+        `,
+        attachments: [
+          {
+            filename: safeFilename(contract.title, "pdf"),
+            content: pdfBuffer,
+          },
+        ],
+      });
+
+      if (res.sent) {
+        sentTo.push(recipient);
+      } else {
+        failed.push({ email: recipient, reason: res.reason ?? "Error al enviar" });
+      }
+    }
+
+    if (sentTo.length > 0) {
       const supabase = createAdminClient();
       await supabase.from("contract_status_events").insert({
         contract_id: contract.id,
         from_status: contract.status,
         to_status: contract.status,
         actor_type: "admin",
-        note: `PDF enviado por correo a: ${uniqueRecipients.join(", ")}`,
+        note: `PDF enviado individualmente por correo a: ${sentTo.join(", ")}`,
       });
     }
 
-    return NextResponse.json({ ok: emailResult.sent, emailResult });
+    const emailResult =
+      failed.length === 0
+        ? { sent: true }
+        : {
+            sent: false,
+            reason:
+              sentTo.length === 0
+                ? failed[0].reason
+                : `Enviado a ${sentTo.join(", ")}. Falló en: ${failed
+                    .map((f) => `${f.email} (${f.reason})`)
+                    .join("; ")}`,
+          };
+
+    return NextResponse.json({ ok: failed.length === 0, emailResult });
   } catch (err) {
     if (err instanceof Error && err.message === "UNAUTHORIZED") {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
