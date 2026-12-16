@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica",
     fontSize: 10.5,
     color: "#1e293b",
-    lineHeight: 1.45,
+    lineHeight: 1.35,
   },
   header: {
     flexDirection: "row",
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     color: "#1e293b",
   },
   paragraph: {
-    marginBottom: 7,
+    marginBottom: 0,
   },
   listItem: {
     flexDirection: "row",
