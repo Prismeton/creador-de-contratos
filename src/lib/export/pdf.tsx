@@ -322,27 +322,53 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
       case "bulletList":
         return (
-          <View key={idx} style={{ marginBottom: 6 }}>
-            {node.content?.map((li, liIdx) => (
-              <View key={liIdx} style={styles.listItem}>
-                <Text style={styles.listBullet}>•</Text>
-                <Text style={styles.listContent}>{extractPlainText(li)}</Text>
-              </View>
-            ))}
+          <View key={idx} style={{ marginBottom: 4 }}>
+            {node.content?.map((li, liIdx) => {
+              const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
+              return (
+                <View key={liIdx} style={styles.listItem}>
+                  <Text style={styles.listBullet}>•</Text>
+                  <Text style={styles.listContent}>{renderTextRuns(inlineNodes)}</Text>
+                </View>
+              );
+            })}
           </View>
         );
 
       case "orderedList":
         return (
-          <View key={idx} style={{ marginBottom: 6 }}>
-            {node.content?.map((li, liIdx) => (
-              <View key={liIdx} style={styles.listItem}>
-                <Text style={styles.listBullet}>{liIdx + 1}.</Text>
-                <Text style={styles.listContent}>{extractPlainText(li)}</Text>
-              </View>
-            ))}
+          <View key={idx} style={{ marginBottom: 4 }}>
+            {node.content?.map((li, liIdx) => {
+              const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
+              return (
+                <View key={liIdx} style={styles.listItem}>
+                  <Text style={styles.listBullet}>{liIdx + 1}.</Text>
+                  <Text style={styles.listContent}>{renderTextRuns(inlineNodes)}</Text>
+                </View>
+              );
+            })}
           </View>
         );
+
+      case "blockquote": {
+        const inlineNodes =
+          node.content?.find((c) => c.type === "paragraph")?.content ?? node.content;
+        return (
+          <View
+            key={idx}
+            style={{
+              borderLeftWidth: 2,
+              borderLeftColor: "#94a3b8",
+              paddingLeft: 10,
+              marginVertical: 6,
+            }}
+          >
+            <Text style={{ color: "#475569", textAlign }}>
+              {renderTextRuns(inlineNodes)}
+            </Text>
+          </View>
+        );
+      }
 
       case "table":
         return (

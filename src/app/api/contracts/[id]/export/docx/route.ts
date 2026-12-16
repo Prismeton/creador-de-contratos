@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: "Contrato no encontrado" }, { status: 404 });
     }
 
-    const { contract, profile, logoBuffer } = loaded;
+    const { contract, profile, logoBuffer, signatures } = loaded;
     const docxBuffer = await generateContractDocxBuffer({
       title: contract.title,
       companyName: profile?.legal_name || "Prismeton",
@@ -25,7 +25,9 @@ export async function GET(
       pageSize: contract.page_size,
       includeLegalNotice: contract.include_legal_notice,
       includeCoverPage: Boolean(contract.optional_sections?.cover_page),
+      includeSignatures: contract.optional_sections?.signatures !== false,
       logoBuffer,
+      signatures,
     });
 
     const filename = safeFilename(contract.title, "docx");
