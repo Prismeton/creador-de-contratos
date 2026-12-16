@@ -18,6 +18,7 @@ export interface BrandSettings {
   primaryColor: string;
   accentColor: string;
   fontFamily: string;
+  folders?: string[];
 }
 
 export interface CompanyProfile {

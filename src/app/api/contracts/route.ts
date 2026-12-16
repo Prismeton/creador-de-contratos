@@ -4,6 +4,10 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sanitizeTipTapDocument } from "@/lib/security/sanitize";
 import { buildClientVariables, buildCompanyVariables } from "@/lib/variables/engine";
+import {
+  DOC_AUDIENCE_VAR_KEY,
+  DOC_FOLDER_VAR_KEY,
+} from "@/lib/documents/folders";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
 const DEFAULT_CONTRACT_CONTENT: TipTapDocument = {
@@ -78,13 +82,18 @@ const DEFAULT_CONTRACT_CONTENT: TipTapDocument = {
 };
 
 const createContractSchema = z.object({
-  title: z.string().min(1).max(250).default("Contrato sin título"),
+  title: z.string().min(1).max(250).default("Documento sin título"),
   page_size: z.enum(["A4", "LETTER"]).default("A4"),
   theme: z.enum(["corporate", "modern", "prismeton"]).default("corporate"),
   country: z.string().max(10).default("MX"),
   language: z.string().max(10).default("es"),
   template_id: z.string().uuid().nullable().optional(),
   client_id: z.string().uuid().nullable().optional(),
+  folder: z.string().max(60).optional(),
+  audience: z.enum(["client", "employee"]).default("client"),
+  employee_name: z.string().max(200).optional(),
+  employee_role: z.string().max(200).optional(),
+  employee_id: z.string().max(100).optional(),
 });
 
 export async function GET(request: Request) {
@@ -161,7 +170,26 @@ export async function POST(request: Request) {
       .limit(1)
       .maybeSingle();
 
-    let initialContent = DEFAULT_CONTRACT_CONTENT;
+    let initialContent: TipTapDocument =
+      parsed.data.folder && parsed.data.folder !== "Contratos"
+        ? {
+            type: "doc",
+            content: [
+              {
+                type: "paragraph",
+                attrs: { textAlign: "center" },
+                content: [
+                  {
+                    type: "text",
+                    text: parsed.data.title.toUpperCase(),
+                    marks: [{ type: "bold" }, { type: "fontSize", attrs: { size: "20px" } }],
+                  },
+                ],
+              },
+              { type: "paragraph" },
+            ],
+          }
+        : DEFAULT_CONTRACT_CONTENT;
     let initialSections = DEFAULT_OPTIONAL_SECTIONS;
 
     if (parsed.data.template_id) {
@@ -188,10 +216,25 @@ export async function POST(request: Request) {
       }
     }
 
-    const initialVars = {
+    const initialVars: Record<string, string> = {
       ...buildCompanyVariables(profile),
       ...clientVars,
+      [DOC_AUDIENCE_VAR_KEY]: parsed.data.audience,
     };
+    if (parsed.data.folder?.trim()) {
+      initialVars[DOC_FOLDER_VAR_KEY] = parsed.data.folder.trim();
+    }
+    if (parsed.data.audience === "employee") {
+      if (parsed.data.employee_name?.trim()) {
+        initialVars.empleado_nombre = parsed.data.employee_name.trim();
+      }
+      if (parsed.data.employee_role?.trim()) {
+        initialVars.empleado_cargo = parsed.data.employee_role.trim();
+      }
+      if (parsed.data.employee_id?.trim()) {
+        initialVars.empleado_documento = parsed.data.employee_id.trim();
+      }
+    }
     const cleanContent = sanitizeTipTapDocument(initialContent);
 
     const { data: contract, error } = await supabase

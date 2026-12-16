@@ -2,9 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FilePlus, Loader2, AlertCircle, Sparkles, AlertTriangle } from "lucide-react";
+import { FilePlus, Loader2, AlertCircle, Sparkles, AlertTriangle, Users, Briefcase, Folder } from "lucide-react";
 import type { Client, ContractTheme, PageSize, Template } from "@/types/database";
 import { SUPPORTED_COUNTRIES, SUPPORTED_LANGUAGES } from "@/lib/templates/jurisdiction";
+import {
+  DEFAULT_DOCUMENT_FOLDERS,
+  getDocumentFolders,
+  type DocumentAudience,
+} from "@/lib/documents/folders";
 
 export default function NewContractPage() {
   const router = useRouter();
@@ -16,7 +21,15 @@ export default function NewContractPage() {
   );
 
   // Manual / Plantilla state
-  const [title, setTitle] = useState("Contrato de Prestación de Servicios");
+  const [folders, setFolders] = useState<string[]>(DEFAULT_DOCUMENT_FOLDERS);
+  const [folder, setFolder] = useState<string>("Contratos");
+  const [customFolder, setCustomFolder] = useState<string>("");
+  const [audience, setAudience] = useState<DocumentAudience>("client");
+  const [employeeName, setEmployeeName] = useState("");
+  const [employeeRole, setEmployeeRole] = useState("");
+  const [employeeId, setEmployeeId] = useState("");
+
+  const [title, setTitle] = useState("Documento sin título");
   const [templateId, setTemplateId] = useState<string>("");
   const [clientId, setClientId] = useState<string>("");
   const [country, setCountry] = useState("MX");
@@ -43,10 +56,16 @@ export default function NewContractPage() {
       fetch("/api/templates").then((r) => r.json()).catch(() => ({ templates: [] })),
       fetch("/api/clients").then((r) => r.json()).catch(() => ({ clients: [] })),
       fetch("/api/ai/status").then((r) => r.json()).catch(() => null),
-    ]).then(([tplData, cliData, statusData]) => {
+      fetch("/api/settings").then((r) => r.json()).catch(() => null),
+    ]).then(([tplData, cliData, statusData, settingsData]) => {
       setTemplates(tplData.templates ?? []);
       setClients(cliData.clients ?? []);
       if (statusData) setAiStatus(statusData);
+      if (settingsData?.profile?.brand_settings) {
+        const loadedFolders = getDocumentFolders(settingsData.profile.brand_settings);
+        setFolders(loadedFolders);
+        if (loadedFolders.length > 0) setFolder(loadedFolders[0]);
+      }
     });
   }, []);
 
@@ -66,6 +85,7 @@ export default function NewContractPage() {
     setError(null);
 
     try {
+      const resolvedFolder = folder === "__custom__" ? customFolder.trim() : folder;
       const res = await fetch("/api/contracts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -76,17 +96,22 @@ export default function NewContractPage() {
           country,
           language,
           template_id: templateId || null,
-          client_id: clientId || null,
+          client_id: audience === "client" ? clientId || null : null,
+          folder: resolvedFolder || undefined,
+          audience,
+          employee_name: audience === "employee" ? employeeName : undefined,
+          employee_role: audience === "employee" ? employeeRole : undefined,
+          employee_id: audience === "employee" ? employeeId : undefined,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "No se pudo crear el contrato.");
+        setError(data.error ?? "No se pudo crear el documento.");
         return;
       }
       router.push(`/contracts/${data.contract.id}`);
     } catch {
-      setError("Error de red al crear el contrato.");
+      setError("Error de red al crear el documento.");
     } finally {
       setCreating(false);
     }
@@ -179,6 +204,68 @@ export default function NewContractPage() {
           onSubmit={handleCreateManual}
           className="space-y-4 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
         >
+          {/* 1. ¿Para quién es el documento? */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              ¿Para quién es este documento?
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setAudience("client")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  audience === "client"
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                Para un Cliente
+              </button>
+              <button
+                type="button"
+                onClick={() => setAudience("employee")}
+                className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  audience === "employee"
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                <Briefcase className="h-4 w-4" />
+                Para un Empleado de la agencia
+              </button>
+            </div>
+          </div>
+
+          {/* 2. ¿Qué tipo de documento / carpeta es? */}
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              <Folder className="h-4 w-4" /> Tipo / Carpeta del documento
+            </label>
+            <select
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
+            >
+              {folders.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+              <option value="">Sin carpeta</option>
+              <option value="__custom__">+ Otra carpeta...</option>
+            </select>
+            {folder === "__custom__" && (
+              <input
+                type="text"
+                value={customFolder}
+                onChange={(e) => setCustomFolder(e.target.value)}
+                placeholder="Escribe el nombre de la carpeta (ej. Finiquitos)"
+                className="mt-2 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
+              />
+            )}
+          </div>
+
           <div>
             <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Plantilla base
@@ -197,23 +284,54 @@ export default function NewContractPage() {
             </select>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-              Cliente (opcional, autocompleta variables)
-            </label>
-            <select
-              value={clientId}
-              onChange={(e) => setClientId(e.target.value)}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
-            >
-              <option value="">Sin cliente seleccionado</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.company_name ? `— ${c.company_name}` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+          {audience === "client" ? (
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                Cliente (opcional, autocompleta variables)
+              </label>
+              <select
+                value={clientId}
+                onChange={(e) => setClientId(e.target.value)}
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
+              >
+                <option value="">Sin cliente seleccionado</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} {c.company_name ? `— ${c.company_name}` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-950">
+              <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Datos del empleado (opcional, autocompleta variables)
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                <input
+                  type="text"
+                  value={employeeName}
+                  onChange={(e) => setEmployeeName(e.target.value)}
+                  placeholder="Nombre completo"
+                  className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                />
+                <input
+                  type="text"
+                  value={employeeRole}
+                  onChange={(e) => setEmployeeRole(e.target.value)}
+                  placeholder="Cargo / Puesto"
+                  className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                />
+                <input
+                  type="text"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="Documento / ID"
+                  className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                />
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">

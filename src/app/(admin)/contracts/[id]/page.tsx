@@ -58,6 +58,13 @@ import {
   SIGNATURE_SLOTS_VAR_KEY,
   type SignatureSlot,
 } from "@/lib/signatures/slots";
+import {
+  DOC_AUDIENCE_VAR_KEY,
+  DOC_FOLDER_VAR_KEY,
+  getDocumentAudience,
+  getDocumentFolder,
+  getDocumentFolders,
+} from "@/lib/documents/folders";
 
 const OPTIONAL_SECTION_LABELS: Array<{ key: keyof OptionalSections; label: string }> = [
   { key: "title", label: "Título" },
@@ -467,6 +474,59 @@ export default function ContractWorkspacePage() {
             disabled={contract.is_locked}
             onInsertText={handleInsertAIText}
           />
+
+          {/* Clasificación: Carpeta y Destinatario */}
+          <div className="space-y-2.5 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">
+              Carpeta y Destinatario
+            </h2>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1 block text-[11px] text-neutral-500">Carpeta</label>
+                <select
+                  disabled={contract.is_locked}
+                  value={getDocumentFolder(contract.variables_values)}
+                  onChange={(e) =>
+                    scheduleAutoSave({
+                      ...contract,
+                      variables_values: {
+                        ...(contract.variables_values ?? {}),
+                        [DOC_FOLDER_VAR_KEY]: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+                >
+                  <option value="">Sin carpeta</option>
+                  {getDocumentFolders(profile?.brand_settings).map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] text-neutral-500">Dirigido a</label>
+                <select
+                  disabled={contract.is_locked}
+                  value={getDocumentAudience(contract.variables_values)}
+                  onChange={(e) =>
+                    scheduleAutoSave({
+                      ...contract,
+                      variables_values: {
+                        ...(contract.variables_values ?? {}),
+                        [DOC_AUDIENCE_VAR_KEY]: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+                >
+                  <option value="client">Cliente</option>
+                  <option value="employee">Empleado</option>
+                </select>
+              </div>
+            </div>
+          </div>
 
           {/* Cliente vinculado */}
           <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">

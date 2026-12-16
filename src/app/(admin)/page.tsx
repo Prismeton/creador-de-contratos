@@ -17,8 +17,17 @@ import {
   ArchiveRestore,
   Search,
   Clock,
+  Folder,
+  FolderPlus,
+  X,
 } from "lucide-react";
-import type { Client, ContractStatus, PageSize } from "@/types/database";
+import type { BrandSettings, Client, ContractStatus, PageSize } from "@/types/database";
+import {
+  DEFAULT_DOCUMENT_FOLDERS,
+  getDocumentAudience,
+  getDocumentFolder,
+  getDocumentFolders,
+} from "@/lib/documents/folders";
 
 interface ContractListItem {
   id: string;
@@ -29,6 +38,7 @@ interface ContractListItem {
   current_version: number;
   is_locked: boolean;
   updated_at: string;
+  variables_values?: Record<string, string>;
   client?: { id: string; name: string; company_name: string } | null;
   signing_links?: Array<{ expires_at: string; revoked_at: string | null }>;
 }
@@ -86,9 +96,16 @@ export default function ContractsDashboardPage() {
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [clientFilter, setClientFilter] = useState("");
+  const [folderFilter, setFolderFilter] = useState("");
+  const [audienceFilter, setAudienceFilter] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [includeArchived, setIncludeArchived] = useState(false);
+
+  const [folders, setFolders] = useState<string[]>(DEFAULT_DOCUMENT_FOLDERS);
+  const [brandSettings, setBrandSettings] = useState<BrandSettings | null>(null);
+  const [addingFolder, setAddingFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
 
   const loadContracts = useCallback(async () => {
     setLoading(true);
@@ -121,7 +138,50 @@ export default function ContractsDashboardPage() {
       .then((r) => r.json())
       .then((d) => setClients(d.clients ?? []))
       .catch(() => null);
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.profile?.brand_settings) {
+          setBrandSettings(d.profile.brand_settings);
+          setFolders(getDocumentFolders(d.profile.brand_settings));
+        }
+      })
+      .catch(() => null);
   }, []);
+
+  const persistFolders = async (nextFolders: string[]) => {
+    setFolders(nextFolders);
+    const baseBrand: BrandSettings = brandSettings ?? {
+      primaryColor: "#171717",
+      accentColor: "#171717",
+      fontFamily: "Inter",
+    };
+    const nextBrand = { ...baseBrand, folders: nextFolders };
+    setBrandSettings(nextBrand);
+    await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brand_settings: nextBrand }),
+    }).catch(() => null);
+  };
+
+  const handleAddFolder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newFolderName.trim();
+    if (!clean) return;
+    if (!folders.includes(clean)) {
+      await persistFolders([...folders, clean]);
+    }
+    setNewFolderName("");
+    setAddingFolder(false);
+    setFolderFilter(clean);
+  };
+
+  const handleRemoveFolder = async (folder: string) => {
+    const next = folders.filter((f) => f !== folder);
+    await persistFolders(next);
+    if (folderFilter === folder) setFolderFilter("");
+  };
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -177,6 +237,102 @@ export default function ContractsDashboardPage() {
         </Link>
       </div>
 
+      {/* Barra de carpetas / grupos */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+        <span className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-neutral-500">
+          <Folder className="h-3.5 w-3.5" /> Carpetas:
+        </span>
+        <button
+          type="button"
+          onClick={() => setFolderFilter("")}
+          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            folderFilter === ""
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+          }`}
+        >
+          Todos ({contracts.length})
+        </button>
+        {folders.map((folder) => {
+          const count = contracts.filter(
+            (c) => getDocumentFolder(c.variables_values) === folder
+          ).length;
+          return (
+            <div key={folder} className="group inline-flex items-center">
+              <button
+                type="button"
+                onClick={() => setFolderFilter(folder)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  folderFilter === folder
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                    : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                <span>{folder}</span>
+                <span className="opacity-65">({count})</span>
+              </button>
+              <button
+                type="button"
+                title={`Eliminar carpeta ${folder}`}
+                onClick={() => handleRemoveFolder(folder)}
+                className="-ml-1 rounded-full p-0.5 text-neutral-400 opacity-0 transition-opacity hover:text-neutral-900 group-hover:opacity-100"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setFolderFilter("__none__")}
+          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            folderFilter === "__none__"
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+          }`}
+        >
+          Sin carpeta (
+          {contracts.filter((c) => !getDocumentFolder(c.variables_values)).length})
+        </button>
+
+        {addingFolder ? (
+          <form onSubmit={handleAddFolder} className="inline-flex items-center gap-1.5">
+            <input
+              type="text"
+              autoFocus
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              placeholder="Nombre de carpeta..."
+              className="w-36 rounded-lg border border-neutral-300 px-2.5 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-neutral-900"
+            >
+              Crear
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingFolder(false);
+                setNewFolderName("");
+              }}
+              className="rounded-lg p-1 text-neutral-400 hover:text-neutral-700"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddingFolder(true)}
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300"
+          >
+            <FolderPlus className="h-3.5 w-3.5" /> Nueva carpeta
+          </button>
+        )}
+      </div>
+
       {/* Barra de búsqueda y filtros */}
       <div className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
@@ -217,6 +373,15 @@ export default function ContractsDashboardPage() {
         </select>
 
         <div className="flex items-center justify-between gap-2">
+          <select
+            value={audienceFilter}
+            onChange={(e) => setAudienceFilter(e.target.value)}
+            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+          >
+            <option value="">Cliente y Empleado</option>
+            <option value="client">Para Cliente</option>
+            <option value="employee">Para Empleado</option>
+          </select>
           <label className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
             <input
               type="checkbox"
@@ -253,63 +418,103 @@ export default function ContractsDashboardPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-          <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
-        </div>
-      ) : contracts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-white py-16 text-center dark:border-neutral-700 dark:bg-neutral-900">
-          <FileText className="mb-3 h-10 w-10 text-neutral-400" />
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
-            No se encontraron documentos
-          </h2>
-          <p className="mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
-            Ajusta los filtros o crea un nuevo documento manual, con plantilla o con IA.
-          </p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-neutral-400">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Título</th>
-                <th className="px-4 py-3 font-semibold">Cliente</th>
-                <th className="px-4 py-3 font-semibold">Estado</th>
-                <th className="px-4 py-3 font-semibold">Versión</th>
-                <th className="px-4 py-3 font-semibold">Actualizado</th>
-                <th className="px-4 py-3 text-right font-semibold">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-              {contracts.map((c) => {
-                const badge = STATUS_LABELS[c.status] ?? STATUS_LABELS.draft;
-                const expiringSoon = isExpiringSoon(c);
-                return (
-                  <tr
-                    key={c.id}
-                    className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40"
-                  >
-                    <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">
-                      <Link
-                        href={`/contracts/${c.id}`}
-                        className="flex items-center gap-2 hover:text-neutral-900"
-                      >
-                        {c.is_locked && (
-                          <Lock className="h-3.5 w-3.5 shrink-0 text-neutral-900" />
+      {(() => {
+        const filteredContracts = contracts.filter((c) => {
+          const docFolder = getDocumentFolder(c.variables_values);
+          const docAudience = getDocumentAudience(c.variables_values);
+          if (folderFilter === "__none__" && docFolder) return false;
+          if (folderFilter && folderFilter !== "__none__" && docFolder !== folderFilter) {
+            return false;
+          }
+          if (audienceFilter && docAudience !== audienceFilter) return false;
+          return true;
+        });
+
+        if (loading) {
+          return (
+            <div className="flex h-56 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+              <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
+            </div>
+          );
+        }
+
+        if (filteredContracts.length === 0) {
+          return (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-white py-16 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <FileText className="mb-3 h-10 w-10 text-neutral-400" />
+              <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+                No se encontraron documentos
+              </h2>
+              <p className="mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
+                Ajusta los filtros o crea un nuevo documento manual, con plantilla o con IA.
+              </p>
+            </div>
+          );
+        }
+
+        return (
+          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-neutral-400">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Título</th>
+                  <th className="px-4 py-3 font-semibold">Destinatario</th>
+                  <th className="px-4 py-3 font-semibold">Carpeta</th>
+                  <th className="px-4 py-3 font-semibold">Estado</th>
+                  <th className="px-4 py-3 font-semibold">Versión</th>
+                  <th className="px-4 py-3 font-semibold">Actualizado</th>
+                  <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                {filteredContracts.map((c) => {
+                  const badge = STATUS_LABELS[c.status] ?? STATUS_LABELS.draft;
+                  const expiringSoon = isExpiringSoon(c);
+                  const docFolder = getDocumentFolder(c.variables_values);
+                  const docAudience = getDocumentAudience(c.variables_values);
+                  const empName = c.variables_values?.empleado_nombre;
+                  return (
+                    <tr
+                      key={c.id}
+                      className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40"
+                    >
+                      <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">
+                        <Link
+                          href={`/contracts/${c.id}`}
+                          className="flex items-center gap-2 hover:text-neutral-900"
+                        >
+                          {c.is_locked && (
+                            <Lock className="h-3.5 w-3.5 shrink-0 text-neutral-900" />
+                          )}
+                          <span className="truncate max-w-[260px]">{c.title}</span>
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-neutral-600 dark:text-neutral-300">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="inline-flex w-fit rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                            {docAudience === "employee" ? "Empleado" : "Cliente"}
+                          </span>
+                          {docAudience === "employee" ? (
+                            <span>{empName || "—"}</span>
+                          ) : c.client ? (
+                            <span>
+                              {c.client.name}
+                              {c.client.company_name ? ` (${c.client.company_name})` : ""}
+                            </span>
+                          ) : (
+                            <span className="text-neutral-400">—</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs">
+                        {docFolder ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                            <Folder className="h-3 w-3" /> {docFolder}
+                          </span>
+                        ) : (
+                          <span className="text-neutral-400">Sin carpeta</span>
                         )}
-                        <span className="truncate max-w-[260px]">{c.title}</span>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-neutral-600 dark:text-neutral-300">
-                      {c.client ? (
-                        <span>
-                          {c.client.name}
-                          {c.client.company_name ? ` (${c.client.company_name})` : ""}
-                        </span>
-                      ) : (
-                        <span className="text-neutral-400">—</span>
-                      )}
-                    </td>
+                      </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
@@ -388,7 +593,8 @@ export default function ContractsDashboardPage() {
             </tbody>
           </table>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

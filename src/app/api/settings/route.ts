@@ -17,6 +17,7 @@ const companyProfileSchema = z.object({
       primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0f172a"),
       accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#2563eb"),
       fontFamily: z.string().max(100).default("Inter"),
+      folders: z.array(z.string().trim().min(1).max(60)).max(50).optional(),
     })
     .optional(),
   default_expiration_days: z.number().int().min(1).max(365).optional(),
