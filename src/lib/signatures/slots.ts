@@ -56,13 +56,18 @@ export function parseSignatureSlots(
             : binding === "admin"
             ? vars.empresa_representante || companyName || "Prismeton"
             : `Firmante ${idx + 1}`;
-        const rawName = typeof item.name === "string" ? item.name.trim() : "";
-        const rawRole = typeof item.role === "string" ? item.role.trim() : "";
+        const rawName = typeof item.name === "string" ? item.name : fallbackName;
+        const rawRole =
+          typeof item.role === "string"
+            ? item.role
+            : binding === "client"
+            ? "Firma del Cliente"
+            : "Cargo / Representante";
 
         return {
           id: typeof item.id === "string" && item.id ? item.id : `sig-${idx + 1}`,
-          name: rawName || fallbackName,
-          role: rawRole || (binding === "client" ? "Firma del Cliente" : "Cargo / Representante"),
+          name: rawName,
+          role: rawRole,
           binding,
         };
       });
