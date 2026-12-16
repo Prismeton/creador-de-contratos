@@ -1,6 +1,9 @@
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import {
   Document,
+  Font,
   Page,
   Text,
   View,
@@ -41,14 +44,42 @@ interface PdfExportOptions {
   signatures?: SignatureWithBuffer[];
 }
 
+const FONTS_DIR = path.join(process.cwd(), "public", "fonts");
+const ROBOTO_REGULAR = path.join(FONTS_DIR, "Roboto-Regular.ttf");
+const ROBOTO_BOLD = path.join(FONTS_DIR, "Roboto-Bold.ttf");
+const ROBOTO_ITALIC = path.join(FONTS_DIR, "Roboto-Italic.ttf");
+const ROBOTO_BOLD_ITALIC = path.join(FONTS_DIR, "Roboto-BoldItalic.ttf");
+
+const HAS_ROBOTO =
+  fs.existsSync(ROBOTO_REGULAR) &&
+  fs.existsSync(ROBOTO_BOLD) &&
+  fs.existsSync(ROBOTO_ITALIC) &&
+  fs.existsSync(ROBOTO_BOLD_ITALIC);
+
+if (HAS_ROBOTO) {
+  Font.register({
+    family: "ContractRoboto",
+    fonts: [
+      { src: ROBOTO_REGULAR, fontWeight: "normal", fontStyle: "normal" },
+      { src: ROBOTO_BOLD, fontWeight: "bold", fontStyle: "normal" },
+      { src: ROBOTO_ITALIC, fontWeight: "normal", fontStyle: "italic" },
+      { src: ROBOTO_BOLD_ITALIC, fontWeight: "bold", fontStyle: "italic" },
+    ],
+  });
+}
+
+Font.registerHyphenationCallback((word) => [word]);
+
+const PDF_FONT_FAMILY = HAS_ROBOTO ? "ContractRoboto" : "Helvetica";
+
 const styles = StyleSheet.create({
   page: {
     paddingTop: 42,
     paddingBottom: 48,
     paddingHorizontal: 42,
-    fontFamily: "Helvetica",
+    fontFamily: PDF_FONT_FAMILY,
     fontSize: 10.5,
-    color: "#1e293b",
+    color: "#171717",
     lineHeight: 1.35,
   },
   header: {
@@ -249,6 +280,23 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
     const fontSizeMark = marks.find((m) => m.type === "fontSize");
     const rawSize = typeof fontSizeMark?.attrs?.size === "string" ? parseFloat(fontSizeMark.attrs.size) : NaN;
     const fontSizePt = Number.isFinite(rawSize) && rawSize > 0 ? rawSize * 0.75 : undefined;
+
+    if (HAS_ROBOTO) {
+      return (
+        <Text
+          key={idx}
+          style={{
+            fontFamily: PDF_FONT_FAMILY,
+            fontWeight: isBold ? "bold" : "normal",
+            fontStyle: isItalic ? "italic" : "normal",
+            fontSize: fontSizePt,
+            textDecoration: isUnderline ? "underline" : undefined,
+          }}
+        >
+          {text}
+        </Text>
+      );
+    }
 
     const fontFamily =
       isBold && isItalic

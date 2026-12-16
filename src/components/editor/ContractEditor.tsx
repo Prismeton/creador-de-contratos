@@ -457,7 +457,7 @@ export function ContractEditor({
             paddingTop: `${geo.marginTopPx}px`,
             paddingBottom: `${geo.marginBottomPx}px`,
           }}
-          className="relative w-full cursor-text border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all sm:px-[56px]"
+          className="contract-sheet relative w-full cursor-text border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all sm:px-[56px]"
         >
           {/* Guías de salto de página sin tapar el texto editable */}
           {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {

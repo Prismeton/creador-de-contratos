@@ -38,7 +38,7 @@ export function CoverPageSheet({
         paddingTop: `${geo.marginTopPx}px`,
         paddingBottom: `${geo.marginBottomPx}px`,
       }}
-      className="flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[56px]"
+      className="contract-sheet flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[56px]"
     >
       {/* Cabecera de portada */}
       <div className="flex items-center justify-between border-b border-neutral-200 pb-6">

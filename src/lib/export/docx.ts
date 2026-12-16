@@ -37,7 +37,7 @@ interface DocxExportOptions {
   signatures?: SignatureWithBuffer[];
 }
 
-const DEFAULT_FONT = "Arial";
+const DEFAULT_FONT = "Roboto";
 const DEFAULT_HALF_PT = 21; // 10.5pt = 14px
 const LINE_SPACING_135 = 324; // 240 * 1.35
 

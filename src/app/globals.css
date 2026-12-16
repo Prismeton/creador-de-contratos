@@ -8,7 +8,44 @@
   }
 }
 
+@font-face {
+  font-family: "ContractRoboto";
+  src: url("/fonts/Roboto-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ContractRoboto";
+  src: url("/fonts/Roboto-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ContractRoboto";
+  src: url("/fonts/Roboto-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ContractRoboto";
+  src: url("/fonts/Roboto-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 /* Estilos del editor tipo documento (A4 / Carta) */
+.contract-sheet,
+.contract-prose {
+  font-family: "ContractRoboto", system-ui, -apple-system, sans-serif;
+}
+
 .contract-prose {
   counter-reset: clause;
   line-height: 1.35;

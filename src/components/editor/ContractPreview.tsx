@@ -348,7 +348,7 @@ export function ContractPreview({
               paddingTop: `${geo.marginTopPx}px`,
               paddingBottom: `${geo.marginBottomPx}px`,
             }}
-            className="relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[56px]"
+            className="contract-sheet relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[56px]"
           >
             <div>
               {page.showHeader && headerJsx}
