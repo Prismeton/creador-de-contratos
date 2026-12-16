@@ -10,75 +10,9 @@ import {
 } from "@/lib/documents/folders";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
-const DEFAULT_CONTRACT_CONTENT: TipTapDocument = {
+const BLANK_DOCUMENT_CONTENT: TipTapDocument = {
   type: "doc",
-  content: [
-    {
-      type: "heading",
-      attrs: { level: 1, textAlign: "center" },
-      content: [{ type: "text", text: "CONTRATO DE PRESTACIÓN DE SERVICIOS" }],
-    },
-    {
-      type: "paragraph",
-      content: [
-        { type: "text", text: "En " },
-        { type: "variable", attrs: { name: "ciudad_jurisdiccion" } },
-        { type: "text", text: ", a " },
-        { type: "variable", attrs: { name: "fecha_actual" } },
-        { type: "text", text: "." },
-      ],
-    },
-    {
-      type: "heading",
-      attrs: { level: 2 },
-      content: [{ type: "text", text: "PARTES" }],
-    },
-    {
-      type: "paragraph",
-      content: [
-        { type: "text", text: "De una parte, " },
-        { type: "variable", attrs: { name: "empresa_nombre" } },
-        { type: "text", text: ", representada por " },
-        { type: "variable", attrs: { name: "empresa_representante" } },
-        { type: "text", text: ", y de otra parte, " },
-        { type: "variable", attrs: { name: "cliente_nombre" } },
-        { type: "text", text: " (" },
-        { type: "variable", attrs: { name: "cliente_empresa" } },
-        { type: "text", text: ")." },
-      ],
-    },
-    {
-      type: "heading",
-      attrs: { level: 2 },
-      content: [{ type: "text", text: "OBJETO DEL CONTRATO" }],
-    },
-    {
-      type: "paragraph",
-      content: [
-        {
-          type: "text",
-          text: "El Prestador se compromete a ejecutar los servicios descritos en el presente contrato conforme a los estándares acordados.",
-        },
-      ],
-    },
-    {
-      type: "heading",
-      attrs: { level: 2 },
-      content: [{ type: "text", text: "HONORARIOS Y FORMA DE PAGO" }],
-    },
-    {
-      type: "paragraph",
-      content: [
-        { type: "text", text: "El monto total acordado es de " },
-        { type: "variable", attrs: { name: "monto_total" } },
-        { type: "text", text: " " },
-        { type: "variable", attrs: { name: "moneda" } },
-        { type: "text", text: ", pagadero mediante " },
-        { type: "variable", attrs: { name: "forma_pago" } },
-        { type: "text", text: "." },
-      ],
-    },
-  ],
+  content: [{ type: "paragraph" }],
 };
 
 const createContractSchema = z.object({
@@ -170,26 +104,7 @@ export async function POST(request: Request) {
       .limit(1)
       .maybeSingle();
 
-    let initialContent: TipTapDocument =
-      parsed.data.folder && parsed.data.folder !== "Contratos"
-        ? {
-            type: "doc",
-            content: [
-              {
-                type: "paragraph",
-                attrs: { textAlign: "center" },
-                content: [
-                  {
-                    type: "text",
-                    text: parsed.data.title.toUpperCase(),
-                    marks: [{ type: "bold" }, { type: "fontSize", attrs: { size: "20px" } }],
-                  },
-                ],
-              },
-              { type: "paragraph" },
-            ],
-          }
-        : DEFAULT_CONTRACT_CONTENT;
+    let initialContent: TipTapDocument = BLANK_DOCUMENT_CONTENT;
     let initialSections = DEFAULT_OPTIONAL_SECTIONS;
 
     if (parsed.data.template_id) {

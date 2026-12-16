@@ -6,7 +6,6 @@ import { FilePlus, Loader2, AlertCircle, Sparkles, AlertTriangle, Users, Briefca
 import type { Client, ContractTheme, PageSize, Template } from "@/types/database";
 import { SUPPORTED_COUNTRIES, SUPPORTED_LANGUAGES } from "@/lib/templates/jurisdiction";
 import {
-  DEFAULT_DOCUMENT_FOLDERS,
   getDocumentFolders,
   type DocumentAudience,
 } from "@/lib/documents/folders";
@@ -21,8 +20,14 @@ export default function NewContractPage() {
   );
 
   // Manual / Plantilla state
-  const [folders, setFolders] = useState<string[]>(DEFAULT_DOCUMENT_FOLDERS);
-  const [folder, setFolder] = useState<string>("Contratos");
+  const [folders, setFolders] = useState<string[]>([]);
+  const [folder, setFolder] = useState<string>("");
+  const [brandSettings, setBrandSettings] = useState<{
+    primaryColor: string;
+    accentColor: string;
+    fontFamily: string;
+    folders?: string[];
+  } | null>(null);
   const [customFolder, setCustomFolder] = useState<string>("");
   const [audience, setAudience] = useState<DocumentAudience>("client");
   const [employeeName, setEmployeeName] = useState("");
@@ -63,9 +68,9 @@ export default function NewContractPage() {
       setClients(cliData.clients ?? []);
       if (statusData) setAiStatus(statusData);
       if (settingsData?.profile?.brand_settings) {
+        setBrandSettings(settingsData.profile.brand_settings);
         const loadedFolders = getDocumentFolders(settingsData.profile.brand_settings);
         setFolders(loadedFolders);
-        if (loadedFolders.length > 0) setFolder(loadedFolders[0]);
       }
     });
   }, []);
@@ -87,6 +92,20 @@ export default function NewContractPage() {
 
     try {
       const resolvedFolder = folder === "__custom__" ? customFolder.trim() : folder;
+      if (folder === "__custom__" && resolvedFolder && !folders.includes(resolvedFolder)) {
+        const nextFolders = [...folders, resolvedFolder];
+        const nextBrand = {
+          primaryColor: brandSettings?.primaryColor ?? "#171717",
+          accentColor: brandSettings?.accentColor ?? "#171717",
+          fontFamily: brandSettings?.fontFamily ?? "Inter",
+          folders: nextFolders,
+        };
+        await fetch("/api/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ brand_settings: nextBrand }),
+        }).catch(() => null);
+      }
       const res = await fetch("/api/contracts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

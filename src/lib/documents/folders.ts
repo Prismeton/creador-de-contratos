@@ -5,20 +5,14 @@ export type DocumentAudience = "client" | "employee";
 export const DOC_FOLDER_VAR_KEY = "_doc_folder";
 export const DOC_AUDIENCE_VAR_KEY = "_doc_audience";
 
-export const DEFAULT_DOCUMENT_FOLDERS: string[] = [
-  "Contratos",
-  "Constancias",
-  "Permisos",
-  "Actas",
-  "Cartas",
-];
+export const DEFAULT_DOCUMENT_FOLDERS: string[] = [];
 
 export function getDocumentFolders(brandSettings?: BrandSettings | null): string[] {
   const saved = brandSettings?.folders;
-  if (Array.isArray(saved) && saved.length > 0) {
+  if (Array.isArray(saved)) {
     return Array.from(new Set(saved.map((f) => f.trim()).filter(Boolean)));
   }
-  return DEFAULT_DOCUMENT_FOLDERS;
+  return [];
 }
 
 export function getDocumentFolder(variables?: Record<string, string> | null): string {

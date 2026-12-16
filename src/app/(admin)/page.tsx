@@ -23,7 +23,6 @@ import {
 } from "lucide-react";
 import type { BrandSettings, Client, ContractStatus, PageSize } from "@/types/database";
 import {
-  DEFAULT_DOCUMENT_FOLDERS,
   getDocumentAudience,
   getDocumentFolder,
   getDocumentFolders,
@@ -102,7 +101,7 @@ export default function ContractsDashboardPage() {
   const [toDate, setToDate] = useState("");
   const [includeArchived, setIncludeArchived] = useState(false);
 
-  const [folders, setFolders] = useState<string[]>(DEFAULT_DOCUMENT_FOLDERS);
+  const [folders, setFolders] = useState<string[]>([]);
   const [brandSettings, setBrandSettings] = useState<BrandSettings | null>(null);
   const [addingFolder, setAddingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
