@@ -67,7 +67,10 @@ class OpenAIAdapter implements AIProvider {
 
 class GeminiAdapter implements AIProvider {
   readonly name: AIProviderName = "gemini";
-  constructor(private apiKey: string, private model = "gemini-2.0-flash") {}
+  constructor(
+    private apiKey: string,
+    private model = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash"
+  ) {}
 
   async complete(systemPrompt: string, userPrompt: string): Promise<string> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${encodeURIComponent(
