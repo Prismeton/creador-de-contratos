@@ -212,7 +212,6 @@ export function SigningFlowPanel({
       } else {
         setAdminSignOpen(false);
         if (data.contract) onContractUpdated(data.contract);
-        openSendPdfModal(data.signerEmail);
       }
     } finally {
       setSigningAdmin(false);

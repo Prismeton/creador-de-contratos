@@ -196,7 +196,7 @@ export async function POST(
       note: `Contrato firmado completamente por ${parsed.data.signerName.trim()}. PDF final generado.`,
     });
 
-    // Enviar PDF final a ambas partes por correo
+    // Enviar PDF final automáticamente solo a la persona que firmó (sin copia al admin)
     const { data: lastLink } = await supabase
       .from("signing_links")
       .select("recipient_email")
@@ -205,12 +205,9 @@ export async function POST(
       .limit(1)
       .maybeSingle();
 
-    const recipients = [adminEmail];
-    if (lastLink?.recipient_email && lastLink.recipient_email !== adminEmail) {
-      recipients.push(lastLink.recipient_email);
-    }
+    const recipients = lastLink?.recipient_email ? [lastLink.recipient_email] : [];
 
-    if (pdfBuffer) {
+    if (pdfBuffer && recipients.length > 0) {
       await sendEmail({
         to: recipients,
         subject: `Contrato firmado (completo): ${contract.title}`,
