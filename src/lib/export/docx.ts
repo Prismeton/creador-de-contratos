@@ -233,18 +233,18 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
                       text: options.title,
                       font: DEFAULT_FONT,
                       bold: true,
-                      size: 28,
+                      size: 30,
                       color: "171717",
                     }),
                   ],
                 }),
                 new Paragraph({
-                  spacing: { after: 120 },
+                  spacing: { after: 140 },
                   children: [
                     new TextRun({
                       text: options.companyName,
                       font: DEFAULT_FONT,
-                      size: 17,
+                      size: 18,
                       color: "64748b",
                     }),
                   ],
@@ -276,7 +276,10 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         }),
       ],
     }),
-    new Paragraph({ spacing: { before: 120, after: 80 }, children: [new TextRun("")] })
+    new Paragraph({
+      spacing: { before: 0, after: 200 },
+      children: [new TextRun({ text: "", size: 2 })],
+    })
   );
 
   let clauseCounter = 0;

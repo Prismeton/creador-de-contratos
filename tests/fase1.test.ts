@@ -152,4 +152,48 @@ describe("Exportación de documentos (PDF y Word)", () => {
       attrs: { size: "24px" },
     });
   });
+
+  it("exporta PDF y DOCX con tamaños en px y alineación centrada sin errores", async () => {
+    const customDoc: TipTapDocument = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          attrs: { textAlign: "center" },
+          content: [
+            {
+              type: "text",
+              text: "Prueba Grande",
+              marks: [{ type: "bold" }, { type: "fontSize", attrs: { size: "48px" } }],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "Línea normal siguiente" }],
+        },
+      ],
+    };
+
+    const pdf = await generateContractPdfBuffer({
+      title: "Contrato Prueba",
+      companyName: "Prismeton",
+      content: customDoc,
+      variables: {},
+      pageSize: "A4",
+      theme: "corporate",
+      includeLegalNotice: true,
+    });
+    const docx = await generateContractDocxBuffer({
+      title: "Contrato Prueba",
+      companyName: "Prismeton",
+      content: customDoc,
+      variables: {},
+      pageSize: "A4",
+      includeLegalNotice: true,
+    });
+
+    expect(pdf.subarray(0, 4).toString("ascii")).toBe("%PDF");
+    expect(docx.subarray(0, 2).toString("ascii")).toBe("PK");
+  });
 });

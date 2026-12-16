@@ -56,16 +56,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1.5,
-    paddingBottom: 10,
-    marginBottom: 18,
+    paddingBottom: 12,
+    marginBottom: 20,
   },
   headerTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "bold",
     color: "#0f172a",
   },
   headerSub: {
-    fontSize: 8.5,
+    fontSize: 9,
     color: "#64748b",
     marginTop: 2,
   },
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   signatureBlock: {
-    marginTop: 28,
+    marginTop: 36,
     gap: 18,
   },
   signatureRow: {
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   signatureNameTop: {
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: "bold",
     color: "#0f172a",
     marginBottom: 4,
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   signatureArea: {
     width: "100%",
-    height: 52,
+    height: 36,
     justifyContent: "flex-end",
     alignItems: "center",
     paddingBottom: 4,
@@ -219,8 +219,24 @@ function extractPlainText(node: TipTapNode): string {
   return node.content.map(extractPlainText).join("");
 }
 
+function getMaxRunFontSizePt(nodes: TipTapNode[] | undefined, fallbackPt: number): number {
+  if (!nodes || nodes.length === 0) return fallbackPt;
+  let maxPt = fallbackPt;
+  for (const node of nodes) {
+    const fontSizeMark = node.marks?.find((m) => m.type === "fontSize");
+    const raw =
+      typeof fontSizeMark?.attrs?.size === "string"
+        ? parseFloat(fontSizeMark.attrs.size)
+        : NaN;
+    if (Number.isFinite(raw) && raw > 0) {
+      maxPt = Math.max(maxPt, raw * 0.75);
+    }
+  }
+  return maxPt;
+}
+
 function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
-  if (!nodes || nodes.length === 0) return " ";
+  if (!nodes || nodes.length === 0) return "\u00A0";
   return nodes.map((node, idx) => {
     if (node.type === "hardBreak") {
       return "\n";
@@ -290,35 +306,40 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
       case "heading": {
         const level = Number(node.attrs?.level ?? 2);
         if (level === 1) {
+          const maxPt = getMaxRunFontSizePt(node.content, 15);
           return (
-            <Text key={idx} style={[styles.h1, { textAlign }]}>
+            <Text key={idx} style={[styles.h1, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
               {renderTextRuns(node.content)}
             </Text>
           );
         }
         if (level === 3) {
+          const maxPt = getMaxRunFontSizePt(node.content, 11);
           return (
-            <Text key={idx} style={[styles.h3, { textAlign }]}>
+            <Text key={idx} style={[styles.h3, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
               {renderTextRuns(node.content)}
             </Text>
           );
         }
         clauseCounter += 1;
         const prefix = options.autoClauseNumbers !== false ? `${clauseCounter}. ` : "";
+        const maxPt = getMaxRunFontSizePt(node.content, 12);
         return (
-          <Text key={idx} style={[styles.h2, { textAlign }]}>
+          <Text key={idx} style={[styles.h2, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
             {prefix}
             {renderTextRuns(node.content)}
           </Text>
         );
       }
 
-      case "paragraph":
+      case "paragraph": {
+        const maxPt = getMaxRunFontSizePt(node.content, 10.5);
         return (
-          <Text key={idx} style={[styles.paragraph, { textAlign }]}>
+          <Text key={idx} style={[styles.paragraph, { textAlign, fontSize: maxPt, lineHeight: 1.35 }]}>
             {renderTextRuns(node.content)}
           </Text>
         );
+      }
 
       case "bulletList":
         return (
