@@ -43,13 +43,13 @@ interface PdfExportOptions {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 48,
-    paddingBottom: 60,
-    paddingHorizontal: 52,
+    paddingTop: 42,
+    paddingBottom: 48,
+    paddingHorizontal: 42,
     fontFamily: "Helvetica",
     fontSize: 10.5,
     color: "#1e293b",
-    lineHeight: 1.55,
+    lineHeight: 1.45,
   },
   header: {
     flexDirection: "row",
@@ -201,9 +201,9 @@ const styles = StyleSheet.create({
   },
   footer: {
     position: "absolute",
-    bottom: 24,
-    left: 52,
-    right: 52,
+    bottom: 20,
+    left: 42,
+    right: 42,
     borderTopWidth: 0.5,
     borderTopColor: "#cbd5e1",
     paddingTop: 6,

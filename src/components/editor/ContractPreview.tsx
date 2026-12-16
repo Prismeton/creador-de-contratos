@@ -290,7 +290,7 @@ export function ContractPreview({
     ) : null;
 
   return (
-    <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-4 sm:p-10 dark:bg-neutral-950">
+    <div className="flex flex-col items-center gap-6 rounded-xl bg-[#f1f3f4] p-3 sm:p-6 dark:bg-neutral-950">
       {/* Contenedor oculto para medir altura real de bloques con ancho exacto imprimible */}
       <div
         ref={measureContainerRef}
@@ -345,7 +345,7 @@ export function ContractPreview({
               paddingTop: `${geo.marginTopPx}px`,
               paddingBottom: `${geo.marginBottomPx}px`,
             }}
-            className="relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-8 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[70px]"
+            className="relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] sm:px-[56px]"
           >
             <div>
               {page.showHeader && headerJsx}
@@ -369,7 +369,7 @@ export function ContractPreview({
             </div>
 
             {/* Pie de página dentro del margen inferior igual que el PDF */}
-            <footer className="absolute bottom-6 left-8 right-8 flex items-center justify-between gap-4 border-t border-neutral-200 pt-2.5 text-[10px] text-neutral-500 sm:left-[70px] sm:right-[70px]">
+            <footer className="absolute bottom-5 left-7 right-7 flex items-center justify-between gap-4 border-t border-neutral-200 pt-2 text-[10px] text-neutral-500 sm:left-[56px] sm:right-[56px]">
               <span className="truncate">
                 {includeLegalNotice ? LEGAL_NOTICE_TEXT : variables.empresa_nombre || "Prismeton"}
               </span>

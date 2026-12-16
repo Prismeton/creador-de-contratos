@@ -398,6 +398,21 @@ export default function ContractWorkspacePage() {
               autoClauseNumbers={autoClauseNumbers}
               onToggleClauseNumbers={() => setAutoClauseNumbers((p) => !p)}
               customVariableKeys={Object.keys(contract.variables_values ?? {})}
+              title={contract.title}
+              companyName={
+                contract.variables_values?.empresa_nombre ||
+                profile?.legal_name ||
+                "Prismeton"
+              }
+              logoUrl={logoUrl}
+              accentColor={
+                contract.theme === "prismeton"
+                  ? profile?.brand_settings?.accentColor ?? "#171717"
+                  : "#171717"
+              }
+              includeLegalNotice={contract.include_legal_notice}
+              includeSignatures={sections.signatures !== false}
+              signatureSlots={signatureSlots}
               coverPage={{
                 enabled: Boolean(sections.cover_page),
                 title: contract.title,
