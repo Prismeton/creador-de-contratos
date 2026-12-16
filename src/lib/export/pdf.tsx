@@ -77,22 +77,22 @@ const styles = StyleSheet.create({
   h1: {
     fontSize: 15,
     fontWeight: "bold",
-    marginTop: 8,
-    marginBottom: 10,
+    marginTop: 4,
+    marginBottom: 3,
     color: "#0f172a",
   },
   h2: {
     fontSize: 12,
     fontWeight: "bold",
-    marginTop: 14,
-    marginBottom: 6,
+    marginTop: 5,
+    marginBottom: 2,
     color: "#0f172a",
   },
   h3: {
     fontSize: 11,
     fontWeight: "bold",
-    marginTop: 10,
-    marginBottom: 4,
+    marginTop: 4,
+    marginBottom: 2,
     color: "#1e293b",
   },
   paragraph: {
