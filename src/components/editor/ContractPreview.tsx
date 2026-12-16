@@ -43,6 +43,9 @@ function renderInlineMarks(node: TipTapNode, key: number): React.ReactNode {
       else if (mark.type === "italic") el = <em>{el}</em>;
       else if (mark.type === "underline") el = <u>{el}</u>;
       else if (mark.type === "strike") el = <s>{el}</s>;
+      else if (mark.type === "fontSize" && typeof mark.attrs?.size === "string") {
+        el = <span style={{ fontSize: mark.attrs.size }}>{el}</span>;
+      }
     }
   }
   return <React.Fragment key={key}>{el}</React.Fragment>;

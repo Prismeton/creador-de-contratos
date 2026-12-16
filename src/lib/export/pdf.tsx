@@ -230,6 +230,9 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
     const isBold = marks.some((m) => m.type === "bold");
     const isItalic = marks.some((m) => m.type === "italic");
     const isUnderline = marks.some((m) => m.type === "underline");
+    const fontSizeMark = marks.find((m) => m.type === "fontSize");
+    const rawSize = typeof fontSizeMark?.attrs?.size === "string" ? parseFloat(fontSizeMark.attrs.size) : NaN;
+    const fontSizePt = Number.isFinite(rawSize) && rawSize > 0 ? rawSize * 0.75 : undefined;
 
     const fontFamily =
       isBold && isItalic
@@ -245,6 +248,7 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
         key={idx}
         style={{
           fontFamily,
+          fontSize: fontSizePt,
           textDecoration: isUnderline ? "underline" : undefined,
         }}
       >

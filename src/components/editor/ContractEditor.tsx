@@ -35,6 +35,7 @@ import type { SignatureSlot } from "@/lib/signatures/slots";
 import { STANDARD_VARIABLES } from "@/lib/variables/engine";
 import { VariableExtension } from "./VariableExtension";
 import { PageBreakExtension } from "./PageBreakExtension";
+import { FontSizeExtension } from "./FontSizeExtension";
 import { CoverPageSheet } from "./CoverPageSheet";
 import { getPageGeometry } from "./pageLayout";
 
@@ -114,6 +115,7 @@ export function ContractEditor({
       }),
       VariableExtension,
       PageBreakExtension,
+      FontSizeExtension,
     ],
     content,
     onUpdate: ({ editor: ed }) => {
@@ -201,10 +203,66 @@ export function ContractEditor({
     </button>
   );
 
+  const currentFontSizeAttr = editor.getAttributes("fontSize")?.size as string | undefined;
+  const currentFontSizePx = currentFontSizeAttr
+    ? parseInt(currentFontSizeAttr, 10) || 14
+    : 14;
+
+  const applyFontSizePx = (px: number) => {
+    const clamped = Math.min(72, Math.max(8, px));
+    editor.chain().focus().setFontSize(`${clamped}px`).run();
+  };
+
   return (
     <div className="flex flex-col gap-3">
       {/* Barra de herramientas estilo Google Docs */}
       <div className="sticky top-0 z-20 flex flex-wrap items-center gap-0.5 rounded-full border border-neutral-200 bg-[#f0f4f9] px-3 py-1.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        {/* Control de tamaño de fuente en px estilo Google Docs */}
+        <div className="flex items-center gap-0.5 rounded-md border border-neutral-300 bg-white px-1 py-0.5 dark:border-neutral-700 dark:bg-neutral-800">
+          <button
+            type="button"
+            disabled={!editable}
+            onClick={() => applyFontSizePx(currentFontSizePx - 1)}
+            title="Reducir tamaño (px)"
+            className="rounded px-1.5 py-0.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 dark:text-neutral-200 dark:hover:bg-neutral-700"
+          >
+            −
+          </button>
+          <select
+            aria-label="Tamaño de fuente en px"
+            disabled={!editable}
+            value={currentFontSizePx}
+            onChange={(e) => applyFontSizePx(Number(e.target.value))}
+            className="bg-transparent px-1 py-0.5 text-center text-xs font-medium text-neutral-900 focus:outline-none disabled:opacity-40 dark:text-neutral-100"
+          >
+            {[8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36, 48, 60, 72]
+              .concat(
+                [8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36, 48, 60, 72].includes(
+                  currentFontSizePx
+                )
+                  ? []
+                  : [currentFontSizePx]
+              )
+              .sort((a, b) => a - b)
+              .map((sz) => (
+                <option key={sz} value={sz} className="bg-white text-neutral-900">
+                  {sz} px
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            disabled={!editable}
+            onClick={() => applyFontSizePx(currentFontSizePx + 1)}
+            title="Aumentar tamaño (px)"
+            className="rounded px-1.5 py-0.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 dark:text-neutral-200 dark:hover:bg-neutral-700"
+          >
+            +
+          </button>
+        </div>
+
+        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
+
         <ToolbarBtn
           active={editor.isActive("bold")}
           onClick={() => editor.chain().focus().toggleBold().run()}

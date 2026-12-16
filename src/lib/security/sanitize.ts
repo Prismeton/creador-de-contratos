@@ -64,6 +64,7 @@ const ALLOWED_TIPTAP_MARKS = new Set([
   "underline",
   "strike",
   "textStyle",
+  "fontSize",
 ]);
 
 /**
