@@ -237,79 +237,41 @@ export default function ContractsDashboardPage() {
         </Link>
       </div>
 
-      {/* Barra de carpetas / grupos */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <span className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-neutral-500">
-          <Folder className="h-3.5 w-3.5" /> Carpetas:
-        </span>
-        <button
-          type="button"
-          onClick={() => setFolderFilter("")}
-          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-            folderFilter === ""
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
-          }`}
-        >
-          Todos ({contracts.length})
-        </button>
-        {folders.map((folder) => {
-          const count = contracts.filter(
-            (c) => getDocumentFolder(c.variables_values) === folder
-          ).length;
-          return (
-            <div key={folder} className="group inline-flex items-center">
-              <button
-                type="button"
-                onClick={() => setFolderFilter(folder)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  folderFilter === folder
-                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                    : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
-                }`}
-              >
-                <span>{folder}</span>
-                <span className="opacity-65">({count})</span>
-              </button>
-              <button
-                type="button"
-                title={`Eliminar carpeta ${folder}`}
-                onClick={() => handleRemoveFolder(folder)}
-                className="-ml-1 rounded-full p-0.5 text-neutral-400 opacity-0 transition-opacity hover:text-neutral-900 group-hover:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setFolderFilter("__none__")}
-          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-            folderFilter === "__none__"
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
-          }`}
-        >
-          Sin carpeta (
-          {contracts.filter((c) => !getDocumentFolder(c.variables_values)).length})
-        </button>
+      {/* Carpetas / Grupos principales (estilo tarjetas grandes) */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-white">
+            <Folder className="h-4 w-4" /> Carpetas
+          </h2>
+          {!addingFolder && (
+            <button
+              type="button"
+              onClick={() => setAddingFolder(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800"
+            >
+              <FolderPlus className="h-3.5 w-3.5" /> Nueva carpeta
+            </button>
+          )}
+        </div>
 
-        {addingFolder ? (
-          <form onSubmit={handleAddFolder} className="inline-flex items-center gap-1.5">
+        {addingFolder && (
+          <form
+            onSubmit={handleAddFolder}
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900"
+          >
             <input
               type="text"
               autoFocus
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              placeholder="Nombre de carpeta..."
-              className="w-36 rounded-lg border border-neutral-300 px-2.5 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+              placeholder="Nombre de la nueva carpeta (ej. Finiquitos, Permisos...)"
+              className="flex-1 min-w-[220px] rounded-lg border border-neutral-300 px-3 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             />
             <button
               type="submit"
-              className="rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-neutral-900"
+              className="rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
             >
-              Crear
+              Crear carpeta
             </button>
             <button
               type="button"
@@ -317,20 +279,112 @@ export default function ContractsDashboardPage() {
                 setAddingFolder(false);
                 setNewFolderName("");
               }}
-              className="rounded-lg p-1 text-neutral-400 hover:text-neutral-700"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300"
             >
-              <X className="h-3.5 w-3.5" />
+              Cancelar
             </button>
           </form>
-        ) : (
+        )}
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           <button
             type="button"
-            onClick={() => setAddingFolder(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300"
+            onClick={() => setFolderFilter("")}
+            className={`flex flex-col items-start justify-between rounded-xl border p-4 text-left transition-all ${
+              folderFilter === ""
+                ? "border-neutral-900 bg-neutral-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-900"
+                : "border-neutral-200 bg-white text-neutral-900 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+            }`}
           >
-            <FolderPlus className="h-3.5 w-3.5" /> Nueva carpeta
+            <Folder className="mb-3 h-6 w-6" />
+            <div>
+              <p className="text-sm font-semibold">Todos</p>
+              <p
+                className={`text-xs ${
+                  folderFilter === ""
+                    ? "text-neutral-300 dark:text-neutral-600"
+                    : "text-neutral-500 dark:text-neutral-400"
+                }`}
+              >
+                {contracts.length} {contracts.length === 1 ? "documento" : "documentos"}
+              </p>
+            </div>
           </button>
-        )}
+
+          {folders.map((folder) => {
+            const count = contracts.filter(
+              (c) => getDocumentFolder(c.variables_values) === folder
+            ).length;
+            const active = folderFilter === folder;
+            return (
+              <div
+                key={folder}
+                className={`group relative flex flex-col justify-between rounded-xl border p-4 transition-all ${
+                  active
+                    ? "border-neutral-900 bg-neutral-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-900"
+                    : "border-neutral-200 bg-white text-neutral-900 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+                }`}
+              >
+                <button
+                  type="button"
+                  title={`Eliminar carpeta ${folder}`}
+                  onClick={() => handleRemoveFolder(folder)}
+                  className={`absolute right-2.5 top-2.5 rounded p-1 opacity-0 transition-opacity group-hover:opacity-100 ${
+                    active
+                      ? "text-neutral-300 hover:bg-neutral-800 hover:text-white dark:text-neutral-600"
+                      : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                  }`}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFolderFilter(folder)}
+                  className="flex flex-1 flex-col items-start justify-between text-left"
+                >
+                  <Folder className="mb-3 h-6 w-6" />
+                  <div>
+                    <p className="text-sm font-semibold">{folder}</p>
+                    <p
+                      className={`text-xs ${
+                        active
+                          ? "text-neutral-300 dark:text-neutral-600"
+                          : "text-neutral-500 dark:text-neutral-400"
+                      }`}
+                    >
+                      {count} {count === 1 ? "documento" : "documentos"}
+                    </p>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setFolderFilter("__none__")}
+            className={`flex flex-col items-start justify-between rounded-xl border border-dashed p-4 text-left transition-all ${
+              folderFilter === "__none__"
+                ? "border-neutral-900 bg-neutral-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-900"
+                : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+            }`}
+          >
+            <FileText className="mb-3 h-6 w-6" />
+            <div>
+              <p className="text-sm font-semibold">Sin carpeta</p>
+              <p
+                className={`text-xs ${
+                  folderFilter === "__none__"
+                    ? "text-neutral-300 dark:text-neutral-600"
+                    : "text-neutral-500 dark:text-neutral-400"
+                }`}
+              >
+                Provisional (
+                {contracts.filter((c) => !getDocumentFolder(c.variables_values)).length})
+              </p>
+            </div>
+          </button>
+        </div>
       </div>
 
       {/* Barra de búsqueda y filtros */}

@@ -32,6 +32,7 @@ export default function NewContractPage() {
   const [title, setTitle] = useState("Documento sin título");
   const [templateId, setTemplateId] = useState<string>("");
   const [clientId, setClientId] = useState<string>("");
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
   const [country, setCountry] = useState("MX");
   const [language, setLanguage] = useState("es");
   const [pageSize, setPageSize] = useState<PageSize>("A4");
@@ -232,7 +233,7 @@ export default function NewContractPage() {
                 }`}
               >
                 <Briefcase className="h-4 w-4" />
-                Para un Empleado de la agencia
+                Para un Colaborador / Empleado
               </button>
             </div>
           </div>
@@ -252,7 +253,7 @@ export default function NewContractPage() {
                   {f}
                 </option>
               ))}
-              <option value="">Sin carpeta</option>
+              <option value="">Sin carpeta (Provisional)</option>
               <option value="__custom__">+ Otra carpeta...</option>
             </select>
             {folder === "__custom__" && (
@@ -295,18 +296,43 @@ export default function NewContractPage() {
                 className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
               >
                 <option value="">Sin cliente seleccionado</option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} {c.company_name ? `— ${c.company_name}` : ""}
-                  </option>
-                ))}
+                {clients
+                  .filter((c) => c.custom_variables?._contact_type !== "employee")
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.company_name ? `— ${c.company_name}` : ""}
+                    </option>
+                  ))}
               </select>
             </div>
           ) : (
             <div className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-950">
               <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Datos del empleado (opcional, autocompleta variables)
+                Colaborador / Empleado (elige del directorio o escribe datos provisionales)
               </p>
+              <select
+                value={selectedEmployeeId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedEmployeeId(id);
+                  const emp = clients.find((c) => c.id === id);
+                  if (emp) {
+                    setEmployeeName(emp.name);
+                    setEmployeeRole(emp.company_name);
+                    setEmployeeId(emp.tax_id);
+                  }
+                }}
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+              >
+                <option value="">Seleccionar colaborador guardado (o escribir abajo)...</option>
+                {clients
+                  .filter((c) => c.custom_variables?._contact_type === "employee")
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.company_name ? `— ${c.company_name}` : ""}
+                    </option>
+                  ))}
+              </select>
               <div className="grid gap-2.5 sm:grid-cols-3">
                 <input
                   type="text"

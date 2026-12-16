@@ -29,7 +29,7 @@ const NAV_ITEMS = [
   { href: "/contracts/new", label: "Nuevo documento", icon: PlusCircle },
   { href: "/templates", label: "Plantillas", icon: LayoutTemplate },
   { href: "/", label: "Documentos", icon: FileText, exact: true },
-  { href: "/clients", label: "Clientes", icon: Users },
+  { href: "/clients", label: "Clientes y Equipo", icon: Users },
   { href: "/profile", label: "Perfil", icon: Building2 },
   { href: "/settings", label: "Ajustes", icon: Settings },
 ];
