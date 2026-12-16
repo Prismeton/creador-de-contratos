@@ -146,7 +146,17 @@ export function sanitizeTipTapNode(node: TipTapNode): TipTapNode | null {
       (m) => m && typeof m.type === "string" && ALLOWED_TIPTAP_MARKS.has(m.type)
     );
     if (safeMarks.length > 0) {
-      clean.marks = safeMarks.map((m) => ({ type: m.type }));
+      clean.marks = safeMarks.map((m) => {
+        if (
+          m.type === "fontSize" &&
+          m.attrs &&
+          typeof m.attrs.size === "string" &&
+          /^\d{1,3}(\.\d+)?px$/.test(m.attrs.size.trim())
+        ) {
+          return { type: m.type, attrs: { size: m.attrs.size.trim() } };
+        }
+        return { type: m.type };
+      });
     }
   }
 

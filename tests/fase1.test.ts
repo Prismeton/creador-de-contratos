@@ -130,4 +130,26 @@ describe("Exportación de documentos (PDF y Word)", () => {
     });
     expect(docx.subarray(0, 2).toString("ascii")).toBe("PK");
   });
+
+  it("preserva el atributo size en marcas fontSize al sanitizar TipTap JSON", () => {
+    const docWithSize = sanitizeTipTapDocument({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "Título grande",
+              marks: [{ type: "fontSize", attrs: { size: "24px" } }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(docWithSize.content[0].content?.[0].marks?.[0]).toEqual({
+      type: "fontSize",
+      attrs: { size: "24px" },
+    });
+  });
 });

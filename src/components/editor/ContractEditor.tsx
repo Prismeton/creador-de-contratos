@@ -14,9 +14,6 @@ import {
   Bold,
   Italic,
   Underline as UnderlineIcon,
-  Heading1,
-  Heading2,
-  Heading3,
   List,
   ListOrdered,
   AlignLeft,
@@ -283,30 +280,6 @@ export function ContractEditor({
           title="Subrayado"
         >
           <UnderlineIcon className="h-4 w-4" />
-        </ToolbarBtn>
-
-        <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
-
-        <ToolbarBtn
-          active={editor.isActive("heading", { level: 1 })}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-          title="Título principal (H1)"
-        >
-          <Heading1 className="h-4 w-4" />
-        </ToolbarBtn>
-        <ToolbarBtn
-          active={editor.isActive("heading", { level: 2 })}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          title="Cláusula / Sección (H2)"
-        >
-          <Heading2 className="h-4 w-4" />
-        </ToolbarBtn>
-        <ToolbarBtn
-          active={editor.isActive("heading", { level: 3 })}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          title="Subtítulo (H3)"
-        >
-          <Heading3 className="h-4 w-4" />
         </ToolbarBtn>
 
         <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
