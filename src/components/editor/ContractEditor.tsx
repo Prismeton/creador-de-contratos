@@ -413,13 +413,20 @@ export function ContractEditor({
 
         <div
           ref={sheetRef}
+          onClick={(e) => {
+            if (!editable) return;
+            const target = e.target as HTMLElement;
+            if (!target.closest(".ProseMirror")) {
+              editor.commands.focus("end");
+            }
+          }}
           style={{
             maxWidth: `${geo.widthPx}px`,
             minHeight: `${geo.heightPx}px`,
             paddingTop: `${geo.marginTopPx}px`,
             paddingBottom: `${geo.marginBottomPx}px`,
           }}
-          className="relative flex w-full flex-col justify-between border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all sm:px-[56px]"
+          className="relative w-full cursor-text border border-neutral-200 bg-white px-7 text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all sm:px-[56px]"
         >
           {/* Guías de salto de página sin tapar el texto editable */}
           {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => {
@@ -439,64 +446,60 @@ export function ContractEditor({
             );
           })}
 
-          <div>
-            {/* Encabezado en tiempo real igual a la vista previa y PDF */}
-            {title && (
+          {/* Encabezado en tiempo real igual a la vista previa y PDF */}
+          {title && (
+            <div
+              className="mb-7 flex select-none items-center justify-between border-b-2 pb-4"
+              style={{ borderColor: accentColor }}
+            >
+              <div>
+                <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
+                <p className="text-xs text-neutral-500">
+                  {companyName || "Prismeton"}
+                </p>
+              </div>
+              {logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt="Logo" className="h-12 max-w-[140px] object-contain" />
+              )}
+            </div>
+          )}
+
+          <EditorContent
+            editor={editor}
+            className={`contract-prose text-[14px] focus:outline-none [&_.ProseMirror]:min-h-[160px] [&_.ProseMirror]:outline-none ${
+              autoClauseNumbers ? "auto-clause-numbers" : ""
+            }`}
+          />
+
+          {/* Bloque de firmas inmediatamente después del texto (sin huecos) */}
+          {includeSignatures && signatureSlots.length > 0 && (
+            <div className="mt-10 select-none pt-4">
               <div
-                className="mb-7 flex items-center justify-between border-b-2 pb-4 select-none"
-                style={{ borderColor: accentColor }}
+                className={`grid gap-8 ${
+                  signatureSlots.length === 1
+                    ? "mx-auto max-w-xs grid-cols-1"
+                    : "grid-cols-2"
+                }`}
               >
-                <div>
-                  <h1 className="text-xl font-bold text-neutral-900">{title}</h1>
-                  <p className="text-xs text-neutral-500">
-                    {companyName || "Prismeton"}
-                  </p>
-                </div>
-                {logoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logoUrl} alt="Logo" className="h-12 max-w-[140px] object-contain" />
-                )}
-              </div>
-            )}
-
-            <EditorContent
-              editor={editor}
-              className={`contract-prose text-[14px] focus:outline-none [&_.ProseMirror]:min-h-[600px] [&_.ProseMirror]:outline-none ${
-                autoClauseNumbers ? "auto-clause-numbers" : ""
-              }`}
-            />
-          </div>
-
-          {/* Bloque de firmas y pie legal en tiempo real */}
-          <div className="mt-10 select-none space-y-6">
-            {includeSignatures && signatureSlots.length > 0 && (
-              <div className="pt-4">
-                <div
-                  className={`grid gap-8 ${
-                    signatureSlots.length === 1
-                      ? "mx-auto max-w-xs grid-cols-1"
-                      : "grid-cols-2"
-                  }`}
-                >
-                  {signatureSlots.map((slot) => (
-                    <div key={slot.id} className="flex flex-col items-center text-center">
-                      <p className="text-xs font-semibold text-neutral-900">{slot.name}</p>
-                      <div className="h-12 w-full" aria-hidden="true" />
-                      <div className="w-full border-t border-neutral-400 pt-1.5">
-                        <p className="text-[11px] text-neutral-500">{slot.role}</p>
-                      </div>
+                {signatureSlots.map((slot) => (
+                  <div key={slot.id} className="flex flex-col items-center text-center">
+                    <p className="text-xs font-semibold text-neutral-900">{slot.name}</p>
+                    <div className="h-12 w-full" aria-hidden="true" />
+                    <div className="w-full border-t border-neutral-400 pt-1.5">
+                      <p className="text-[11px] text-neutral-500">{slot.role}</p>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
+          )}
 
-            {includeLegalNotice && (
-              <footer className="border-t border-neutral-200 pt-2.5 text-center text-[10px] text-neutral-500">
-                {LEGAL_NOTICE_TEXT}
-              </footer>
-            )}
-          </div>
+          {includeLegalNotice && (
+            <footer className="pointer-events-none absolute bottom-5 left-7 right-7 select-none border-t border-neutral-200 pt-2 text-center text-[10px] text-neutral-500 sm:left-[56px] sm:right-[56px]">
+              {LEGAL_NOTICE_TEXT}
+            </footer>
+          )}
         </div>
       </div>
     </div>
