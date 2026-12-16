@@ -230,7 +230,10 @@ export async function POST(
       });
     }
 
-    return NextResponse.json({ contract: updatedContract });
+    return NextResponse.json({
+      contract: updatedContract,
+      signerEmail: lastLink?.recipient_email ?? null,
+    });
   } catch (err) {
     if (err instanceof Error && err.message === "UNAUTHORIZED") {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
