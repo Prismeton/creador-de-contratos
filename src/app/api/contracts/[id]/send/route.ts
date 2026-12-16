@@ -95,14 +95,14 @@ export async function POST(
 
     const emailResult = await sendEmail({
       to: parsed.data.recipientEmail.trim(),
-      subject: `${companyName} te ha enviado un contrato para firma: ${contract.title}`,
+      subject: `${companyName} te ha enviado un documento para firma: ${contract.title}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
-          <h2>Tienes un contrato pendiente de firma</h2>
+          <h2>Tienes un documento pendiente de firma</h2>
           <p><strong>${companyName}</strong> te ha enviado el documento <strong>${contract.title}</strong> para su revisión y firma electrónica.</p>
           <p style="margin: 24px 0;">
-            <a href="${signingUrl}" style="background: #2563eb; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-              Revisar y Firmar Contrato
+            <a href="${signingUrl}" style="background: #171717; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+              Revisar y Firmar Documento
             </a>
           </p>
           <p style="font-size: 12px; color: #64748b;">Este enlace es único, personal y expira el ${new Date(expiresAt).toLocaleDateString("es-ES")}.</p>

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sanitizeTipTapDocument } from "@/lib/security/sanitize";
-import { DEFAULT_TEMPLATES } from "@/lib/templates/default-templates";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
 const templateSchema = z.object({
@@ -16,30 +15,9 @@ const templateSchema = z.object({
   optional_sections: z.record(z.string(), z.boolean()).optional(),
 });
 
-async function ensureDefaultTemplatesSeeded() {
-  const supabase = createAdminClient();
-  const { data: existing } = await supabase
-    .from("templates")
-    .select("name")
-    .eq("is_system", true);
-
-  const existingNames = new Set((existing ?? []).map((t) => t.name));
-  const missing = DEFAULT_TEMPLATES.filter((t) => !existingNames.has(t.name));
-
-  if (missing.length > 0) {
-    const rows = missing.map((t) => ({
-      ...t,
-      content_json: sanitizeTipTapDocument(t.content_json),
-      is_system: true,
-    }));
-    await supabase.from("templates").insert(rows);
-  }
-}
-
 export async function GET() {
   try {
     await requireAdmin();
-    await ensureDefaultTemplatesSeeded();
 
     const supabase = createAdminClient();
     const { data, error } = await supabase

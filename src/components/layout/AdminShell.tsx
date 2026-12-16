@@ -26,9 +26,9 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/contracts/new", label: "Nuevo contrato", icon: PlusCircle },
+  { href: "/contracts/new", label: "Nuevo documento", icon: PlusCircle },
   { href: "/templates", label: "Plantillas", icon: LayoutTemplate },
-  { href: "/", label: "Contratos", icon: FileText, exact: true },
+  { href: "/", label: "Documentos", icon: FileText, exact: true },
   { href: "/clients", label: "Clientes", icon: Users },
   { href: "/profile", label: "Perfil", icon: Building2 },
   { href: "/settings", label: "Ajustes", icon: Settings },
@@ -90,7 +90,7 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
               Prismeton
             </p>
             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-              Contratos
+              Documentos
             </p>
           </div>
         </div>
@@ -136,7 +136,7 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
         {/* Header móvil */}
         <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden">
           <span className="text-sm font-bold text-neutral-900 dark:text-white">
-            Prismeton Contratos
+            Prismeton · Documentos
           </span>
           <div className="flex items-center gap-2">
             <button

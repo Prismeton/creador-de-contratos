@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Creador de Contratos | Prismeton",
-  description: "Herramienta interna de Prismeton para redactar, exportar y firmar contratos digitales.",
+  title: "Prismeton · Documentos",
+  description: "Herramienta interna de Prismeton para redactar, exportar y firmar documentos, constancias y contratos.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

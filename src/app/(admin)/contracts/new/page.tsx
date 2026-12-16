@@ -128,7 +128,7 @@ export default function NewContractPage() {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-neutral-900 dark:text-white">
           <FilePlus className="h-6 w-6 text-neutral-900" />
-          Nuevo Contrato
+          Nuevo Documento
         </h1>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Elige crear desde una plantilla/en blanco o redactar automáticamente con IA.
@@ -217,7 +217,7 @@ export default function NewContractPage() {
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-              Título del contrato
+              Título del documento
             </label>
             <input
               type="text"

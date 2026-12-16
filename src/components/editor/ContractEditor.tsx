@@ -109,7 +109,7 @@ export function ContractEditor({
       TableHeader,
       TableCell,
       Placeholder.configure({
-        placeholder: "Empieza a redactar el contrato o inserta variables {{...}}...",
+        placeholder: "Empieza a redactar el documento o inserta variables {{...}}...",
       }),
       VariableExtension,
       PageBreakExtension,

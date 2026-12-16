@@ -56,7 +56,7 @@ export function CoverPageSheet({
       {/* Título central */}
       <div className="my-auto py-16 text-center">
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          {label?.trim() || "Documento Contractual"}
+          {label?.trim() || "Documento Oficial"}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
           {title || "Contrato"}

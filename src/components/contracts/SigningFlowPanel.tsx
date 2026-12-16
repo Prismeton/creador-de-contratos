@@ -326,7 +326,7 @@ export function SigningFlowPanel({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold">Enviar contrato para firma</h3>
+              <h3 className="text-base font-bold">Enviar documento para firma</h3>
               <button
                 type="button"
                 onClick={() => setSendModalOpen(false)}
@@ -483,7 +483,7 @@ export function SigningFlowPanel({
                 className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
               >
                 {signingAdmin && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Firmar y Finalizar Contrato
+                Firmar y Finalizar Documento
               </button>
             </div>
           </form>

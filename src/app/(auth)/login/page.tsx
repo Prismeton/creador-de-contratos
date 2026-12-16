@@ -57,7 +57,7 @@ export default function LoginPage() {
             <ShieldCheck className="h-5 w-5" />
           </div>
           <h1 className="text-xl font-bold text-neutral-900 dark:text-white">
-            Prismeton · Contratos
+            Prismeton · Documentos
           </h1>
           <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Acceso exclusivo para administración
