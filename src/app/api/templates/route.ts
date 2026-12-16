@@ -18,13 +18,16 @@ const templateSchema = z.object({
 
 async function ensureDefaultTemplatesSeeded() {
   const supabase = createAdminClient();
-  const { count } = await supabase
+  const { data: existing } = await supabase
     .from("templates")
-    .select("id", { count: "exact", head: true })
+    .select("name")
     .eq("is_system", true);
 
-  if ((count ?? 0) === 0) {
-    const rows = DEFAULT_TEMPLATES.map((t) => ({
+  const existingNames = new Set((existing ?? []).map((t) => t.name));
+  const missing = DEFAULT_TEMPLATES.filter((t) => !existingNames.has(t.name));
+
+  if (missing.length > 0) {
+    const rows = missing.map((t) => ({
       ...t,
       content_json: sanitizeTipTapDocument(t.content_json),
       is_system: true,

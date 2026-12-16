@@ -417,6 +417,7 @@ export default function ContractWorkspacePage() {
                 enabled: Boolean(sections.cover_page),
                 title: contract.title,
                 subtitle: contract.variables_values?.portada_subtitulo,
+                label: contract.variables_values?.portada_etiqueta,
                 companyName:
                   contract.variables_values?.empresa_nombre ||
                   profile?.legal_name ||
@@ -650,26 +651,49 @@ export default function ContractWorkspacePage() {
             </label>
 
             {sections.cover_page && (
-              <div>
-                <label className="mb-1 block text-[11px] text-neutral-500">
-                  Subtítulo de portada
-                </label>
-                <input
-                  type="text"
-                  disabled={contract.is_locked}
-                  value={contract.variables_values?.portada_subtitulo ?? ""}
-                  placeholder="Ej. Propuesta y Acuerdo Comercial"
-                  onChange={(e) =>
-                    scheduleAutoSave({
-                      ...contract,
-                      variables_values: {
-                        ...(contract.variables_values ?? {}),
-                        portada_subtitulo: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
-                />
+              <div className="space-y-2">
+                <div>
+                  <label className="mb-1 block text-[11px] text-neutral-500">
+                    Tipo / Etiqueta de portada
+                  </label>
+                  <input
+                    type="text"
+                    disabled={contract.is_locked}
+                    value={contract.variables_values?.portada_etiqueta ?? ""}
+                    placeholder="Ej. Constancia, Certificación, Acuerdo..."
+                    onChange={(e) =>
+                      scheduleAutoSave({
+                        ...contract,
+                        variables_values: {
+                          ...(contract.variables_values ?? {}),
+                          portada_etiqueta: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] text-neutral-500">
+                    Subtítulo de portada
+                  </label>
+                  <input
+                    type="text"
+                    disabled={contract.is_locked}
+                    value={contract.variables_values?.portada_subtitulo ?? ""}
+                    placeholder="Ej. Propuesta y Acuerdo Comercial"
+                    onChange={(e) =>
+                      scheduleAutoSave({
+                        ...contract,
+                        variables_values: {
+                          ...(contract.variables_values ?? {}),
+                          portada_subtitulo: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+                  />
+                </div>
               </div>
             )}
 

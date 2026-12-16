@@ -514,7 +514,7 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
                 marginBottom: 10,
               }}
             >
-              DOCUMENTO CONTRACTUAL
+              {(options.variables.portada_etiqueta?.trim() || "DOCUMENTO CONTRACTUAL").toUpperCase()}
             </Text>
             <Text
               style={{

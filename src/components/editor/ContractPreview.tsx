@@ -327,6 +327,7 @@ export function ContractPreview({
         <CoverPageSheet
           title={title}
           subtitle={variables.portada_subtitulo}
+          label={variables.portada_etiqueta}
           companyName={variables.empresa_nombre || "Prismeton"}
           clientName={variables.cliente_nombre}
           clientCompany={variables.cliente_empresa}

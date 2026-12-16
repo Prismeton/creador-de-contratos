@@ -344,4 +344,105 @@ export const DEFAULT_TEMPLATES: DefaultTemplateSeed[] = [
       ],
     },
   },
+  {
+    name: "Constancia de Trabajo / Carta Laboral",
+    description:
+      "Certificación oficial de relación laboral, cargo, antigüedad y remuneración para colaboradores o equipo.",
+    category: "laboral",
+    country: "MX",
+    language: "es",
+    optional_sections: {
+      ...DEFAULT_OPTIONAL_SECTIONS,
+      cover_page: false,
+      payment: false,
+      deliverables: false,
+      confidentiality: false,
+      intellectual_property: false,
+      termination: false,
+      jurisdiction: false,
+    },
+    content_json: {
+      type: "doc",
+      content: [
+        h1("CONSTANCIA DE TRABAJO"),
+        p("A quien corresponda:"),
+        p(
+          "Por medio de la presente, {{empresa_nombre}}, con identificación fiscal {{empresa_rfc_nif}} y domicilio en {{empresa_direccion}}, hace constar que:"
+        ),
+        p(
+          "{{empleado_nombre}}, identificado(a) con documento {{empleado_documento}}, presta sus servicios profesionales en nuestra agencia desempeñando el cargo de {{empleado_cargo}} desde el {{fecha_inicio}} bajo la modalidad de {{tipo_contrato}}."
+        ),
+        p(
+          "Durante el desempeño de sus funciones, ha demostrado responsabilidad, compromiso y cumplimiento en las actividades asignadas, percibiendo una remuneración mensual de {{salario}} {{moneda}}."
+        ),
+        p(
+          "Se expide la presente constancia a solicitud de la persona interesada para los fines legales y administrativos que estime convenientes, en {{ciudad_jurisdiccion}}, a {{fecha_actual}}."
+        ),
+        p(""),
+        p("Atentamente,"),
+      ],
+    },
+  },
+  {
+    name: "Acta de Entrega y Conformidad de Proyecto",
+    description:
+      "Documento formal de cierre y recepción conforme de entregables, campañas o desarrollo digital.",
+    category: "agencia",
+    country: "MX",
+    language: "es",
+    optional_sections: { ...DEFAULT_OPTIONAL_SECTIONS },
+    content_json: {
+      type: "doc",
+      content: [
+        h1("ACTA DE ENTREGA Y CONFORMIDAD DE PROYECTO"),
+        p("En {{ciudad_jurisdiccion}}, a {{fecha_actual}}."),
+        h2("PARTES INTERVINIENTES"),
+        p(
+          "AGENCIA / PRESTADOR: {{empresa_nombre}}, representada por {{empresa_representante}}."
+        ),
+        p(
+          "CLIENTE / RECEPTOR: {{cliente_nombre}} ({{cliente_empresa}}), con correo {{cliente_email}}."
+        ),
+        h2("OBJETO DEL ACTA"),
+        p(
+          "Se deja constancia formal de la entrega total y revisión satisfactoria de los entregables correspondientes al proyecto: {{nombre_proyecto}}."
+        ),
+        h2("ENTREGABLES RECIBIDOS"),
+        p("{{lista_entregables}}"),
+        h2("CONFORMIDAD Y CIERRE"),
+        p(
+          "EL CLIENTE declara haber recibido y verificado los entregables descritos a su entera satisfacción, dando por concluida la fase de entrega correspondiente."
+        ),
+      ],
+    },
+  },
+  {
+    name: "Carta de Autorización / Certificación",
+    description:
+      "Documento formal para autorizar gestiones, accesos de marca, representación o certificaciones oficiales.",
+    category: "legal",
+    country: "MX",
+    language: "es",
+    optional_sections: {
+      ...DEFAULT_OPTIONAL_SECTIONS,
+      cover_page: false,
+      payment: false,
+      deliverables: false,
+    },
+    content_json: {
+      type: "doc",
+      content: [
+        h1("CARTA DE AUTORIZACIÓN"),
+        p("En {{ciudad_jurisdiccion}}, a {{fecha_actual}}."),
+        p("A quien corresponda:"),
+        p(
+          "Por medio de la presente, {{empresa_nombre}}, representada por {{empresa_representante}}, con identificación fiscal {{empresa_rfc_nif}} y domicilio en {{empresa_direccion}}, autoriza expresamente a {{persona_autorizada}} (documento {{documento_autorizado}}) para realizar las siguientes gestiones o representaciones:"
+        ),
+        p("{{detalle_autorizacion}}"),
+        p(
+          "La presente autorización tendrá vigencia desde {{fecha_inicio}} hasta {{fecha_fin}}, salvo revocación expresa por escrito."
+        ),
+      ],
+    },
+  },
 ];

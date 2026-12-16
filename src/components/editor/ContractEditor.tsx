@@ -40,6 +40,7 @@ export interface CoverPageConfig {
   enabled: boolean;
   title: string;
   subtitle?: string;
+  label?: string;
   companyName: string;
   clientName?: string;
   clientCompany?: string;
@@ -433,6 +434,7 @@ export function ContractEditor({
           <CoverPageSheet
             title={coverPage.title}
             subtitle={coverPage.subtitle}
+            label={coverPage.label}
             companyName={coverPage.companyName}
             clientName={coverPage.clientName}
             clientCompany={coverPage.clientCompany}

@@ -7,6 +7,7 @@ import { getPageGeometry } from "./pageLayout";
 interface CoverPageSheetProps {
   title: string;
   subtitle?: string;
+  label?: string;
   companyName: string;
   clientName?: string;
   clientCompany?: string;
@@ -21,6 +22,7 @@ interface CoverPageSheetProps {
 export function CoverPageSheet({
   title,
   subtitle,
+  label,
   companyName,
   clientName,
   clientCompany,
@@ -54,7 +56,7 @@ export function CoverPageSheet({
       {/* Título central */}
       <div className="my-auto py-16 text-center">
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          Documento Contractual
+          {label?.trim() || "Documento Contractual"}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
           {title || "Contrato"}
