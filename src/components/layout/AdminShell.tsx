@@ -13,7 +13,6 @@ import {
   LogOut,
   Menu,
   X,
-  ShieldCheck,
   Building2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -80,9 +79,7 @@ export function AdminShell({ userEmail, children }: AdminShellProps) {
       {/* Sidebar escritorio fija al alto de pantalla */}
       <aside className="hidden w-60 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex h-14 items-center gap-2.5 border-b border-neutral-200 px-5 dark:border-neutral-800">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
+          <FileText className="h-5 w-5 shrink-0 text-neutral-900 dark:text-white" />
           <div>
             <p className="text-sm font-bold leading-tight text-neutral-900 dark:text-white">
               Prismeton
