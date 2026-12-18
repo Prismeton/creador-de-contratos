@@ -18,7 +18,13 @@ export interface BrandSettings {
   primaryColor: string;
   accentColor: string;
   fontFamily: string;
-  folders?: string[];
+}
+
+export interface DocumentFolder {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CompanyProfile {
@@ -89,6 +95,7 @@ export interface Contract {
   is_archived: boolean;
   client_id: string | null;
   template_id: string | null;
+  folder_id: string | null;
   theme: ContractTheme;
   page_size: PageSize;
   country: string;

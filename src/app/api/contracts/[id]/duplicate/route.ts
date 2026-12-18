@@ -29,6 +29,7 @@ export async function POST(
         is_archived: false,
         client_id: source.client_id,
         template_id: source.template_id,
+        folder_id: source.folder_id ?? null,
         theme: source.theme,
         page_size: source.page_size,
         country: source.country,

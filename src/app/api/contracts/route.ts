@@ -4,10 +4,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sanitizeTipTapDocument } from "@/lib/security/sanitize";
 import { buildClientVariables, buildCompanyVariables } from "@/lib/variables/engine";
-import {
-  DOC_AUDIENCE_VAR_KEY,
-  DOC_FOLDER_VAR_KEY,
-} from "@/lib/documents/folders";
+import { DOC_AUDIENCE_VAR_KEY } from "@/lib/documents/folders";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
 const BLANK_DOCUMENT_CONTENT: TipTapDocument = {
@@ -23,7 +20,7 @@ const createContractSchema = z.object({
   language: z.string().max(10).default("es"),
   template_id: z.string().uuid().nullable().optional(),
   client_id: z.string().uuid().nullable().optional(),
-  folder: z.string().max(60).optional(),
+  folder_id: z.string().uuid().nullable().optional(),
   audience: z.enum(["client", "employee"]).default("client"),
   employee_name: z.string().max(200).optional(),
   employee_role: z.string().max(200).optional(),
@@ -46,7 +43,7 @@ export async function GET(request: Request) {
     let query = supabase
       .from("contracts")
       .select(
-        "id, title, status, is_archived, client_id, theme, page_size, current_version, is_locked, updated_at, created_at, client:clients(id, name, company_name), signing_links(expires_at, revoked_at)"
+        "id, title, status, is_archived, client_id, folder_id, theme, page_size, current_version, is_locked, variables_values, updated_at, created_at, client:clients(id, name, company_name), signing_links(expires_at, revoked_at)"
       )
       .order("updated_at", { ascending: false });
 
@@ -136,9 +133,6 @@ export async function POST(request: Request) {
       ...clientVars,
       [DOC_AUDIENCE_VAR_KEY]: parsed.data.audience,
     };
-    if (parsed.data.folder?.trim()) {
-      initialVars[DOC_FOLDER_VAR_KEY] = parsed.data.folder.trim();
-    }
     if (parsed.data.audience === "employee") {
       if (parsed.data.employee_name?.trim()) {
         initialVars.empleado_nombre = parsed.data.employee_name.trim();
@@ -162,6 +156,7 @@ export async function POST(request: Request) {
         language: parsed.data.language,
         template_id: parsed.data.template_id ?? null,
         client_id: parsed.data.client_id ?? null,
+        folder_id: parsed.data.folder_id ?? null,
         optional_sections: initialSections,
         content_json: cleanContent,
         variables_values: initialVars,

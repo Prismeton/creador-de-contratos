@@ -8,6 +8,7 @@ import type { TipTapDocument } from "@/types/database";
 const updateContractSchema = z.object({
   title: z.string().min(1).max(250).optional(),
   client_id: z.string().uuid().nullable().optional(),
+  folder_id: z.string().uuid().nullable().optional(),
   theme: z.enum(["corporate", "modern", "prismeton"]).optional(),
   page_size: z.enum(["A4", "LETTER"]).optional(),
   country: z.string().max(10).optional(),

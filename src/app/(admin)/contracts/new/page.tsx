@@ -3,12 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FilePlus, Loader2, AlertCircle, Sparkles, AlertTriangle, Users, Briefcase, Folder } from "lucide-react";
-import type { Client, ContractTheme, PageSize, Template } from "@/types/database";
+import type { Client, ContractTheme, DocumentFolder, PageSize, Template } from "@/types/database";
 import { SUPPORTED_COUNTRIES, SUPPORTED_LANGUAGES } from "@/lib/templates/jurisdiction";
-import {
-  getDocumentFolders,
-  type DocumentAudience,
-} from "@/lib/documents/folders";
+import type { DocumentAudience } from "@/lib/documents/folders";
 
 export default function NewContractPage() {
   const router = useRouter();
@@ -20,14 +17,8 @@ export default function NewContractPage() {
   );
 
   // Manual / Plantilla state
-  const [folders, setFolders] = useState<string[]>([]);
-  const [folder, setFolder] = useState<string>("");
-  const [brandSettings, setBrandSettings] = useState<{
-    primaryColor: string;
-    accentColor: string;
-    fontFamily: string;
-    folders?: string[];
-  } | null>(null);
+  const [folders, setFolders] = useState<DocumentFolder[]>([]);
+  const [folderId, setFolderId] = useState<string>("");
   const [customFolder, setCustomFolder] = useState<string>("");
   const [audience, setAudience] = useState<DocumentAudience>("client");
   const [employeeName, setEmployeeName] = useState("");
@@ -62,16 +53,12 @@ export default function NewContractPage() {
       fetch("/api/templates").then((r) => r.json()).catch(() => ({ templates: [] })),
       fetch("/api/clients").then((r) => r.json()).catch(() => ({ clients: [] })),
       fetch("/api/ai/status").then((r) => r.json()).catch(() => null),
-      fetch("/api/settings").then((r) => r.json()).catch(() => null),
-    ]).then(([tplData, cliData, statusData, settingsData]) => {
+      fetch("/api/folders").then((r) => r.json()).catch(() => ({ folders: [] })),
+    ]).then(([tplData, cliData, statusData, foldersData]) => {
       setTemplates(tplData.templates ?? []);
       setClients(cliData.clients ?? []);
       if (statusData) setAiStatus(statusData);
-      if (settingsData?.profile?.brand_settings) {
-        setBrandSettings(settingsData.profile.brand_settings);
-        const loadedFolders = getDocumentFolders(settingsData.profile.brand_settings);
-        setFolders(loadedFolders);
-      }
+      setFolders(foldersData.folders ?? []);
     });
   }, []);
 
@@ -91,20 +78,17 @@ export default function NewContractPage() {
     setError(null);
 
     try {
-      const resolvedFolder = folder === "__custom__" ? customFolder.trim() : folder;
-      if (folder === "__custom__" && resolvedFolder && !folders.includes(resolvedFolder)) {
-        const nextFolders = [...folders, resolvedFolder];
-        const nextBrand = {
-          primaryColor: brandSettings?.primaryColor ?? "#171717",
-          accentColor: brandSettings?.accentColor ?? "#171717",
-          fontFamily: brandSettings?.fontFamily ?? "Inter",
-          folders: nextFolders,
-        };
-        await fetch("/api/settings", {
-          method: "PUT",
+      let resolvedFolderId: string | null = folderId && folderId !== "__custom__" ? folderId : null;
+      if (folderId === "__custom__" && customFolder.trim()) {
+        const folderRes = await fetch("/api/folders", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ brand_settings: nextBrand }),
-        }).catch(() => null);
+          body: JSON.stringify({ name: customFolder.trim() }),
+        });
+        const folderData = await folderRes.json().catch(() => ({}));
+        if (folderRes.ok && folderData.folder?.id) {
+          resolvedFolderId = folderData.folder.id;
+        }
       }
       const res = await fetch("/api/contracts", {
         method: "POST",
@@ -117,7 +101,7 @@ export default function NewContractPage() {
           language,
           template_id: templateId || null,
           client_id: audience === "client" ? clientId || null : null,
-          folder: resolvedFolder || undefined,
+          folder_id: resolvedFolderId,
           audience,
           employee_name: audience === "employee" ? employeeName : undefined,
           employee_role: audience === "employee" ? employeeRole : undefined,
@@ -263,19 +247,19 @@ export default function NewContractPage() {
               <Folder className="h-4 w-4" /> Tipo / Carpeta del documento
             </label>
             <select
-              value={folder}
-              onChange={(e) => setFolder(e.target.value)}
+              value={folderId}
+              onChange={(e) => setFolderId(e.target.value)}
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
             >
+              <option value="">Sin carpeta (Provisional)</option>
               {folders.map((f) => (
-                <option key={f} value={f}>
-                  {f}
+                <option key={f.id} value={f.id}>
+                  {f.name}
                 </option>
               ))}
-              <option value="">Sin carpeta (Provisional)</option>
-              <option value="__custom__">+ Otra carpeta...</option>
+              <option value="__custom__">+ Nueva carpeta...</option>
             </select>
-            {folder === "__custom__" && (
+            {folderId === "__custom__" && (
               <input
                 type="text"
                 value={customFolder}

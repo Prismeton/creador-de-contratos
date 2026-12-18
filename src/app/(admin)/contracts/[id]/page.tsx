@@ -32,6 +32,7 @@ import {
   type CompanyProfile,
   type Contract,
   type ContractTheme,
+  type DocumentFolder,
   type OptionalSections,
   type PageSize,
   type TipTapDocument,
@@ -60,10 +61,7 @@ import {
 } from "@/lib/signatures/slots";
 import {
   DOC_AUDIENCE_VAR_KEY,
-  DOC_FOLDER_VAR_KEY,
   getDocumentAudience,
-  getDocumentFolder,
-  getDocumentFolders,
 } from "@/lib/documents/folders";
 
 const OPTIONAL_SECTION_LABELS: Array<{ key: keyof OptionalSections; label: string }> = [
@@ -87,6 +85,7 @@ export default function ContractWorkspacePage() {
   const [contract, setContract] = useState<Contract | null>(null);
   const [profile, setProfile] = useState<CompanyProfile | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
+  const [folders, setFolders] = useState<DocumentFolder[]>([]);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -103,8 +102,9 @@ export default function ContractWorkspacePage() {
     Promise.all([
       fetch(`/api/contracts/${contractId}`).then((res) => res.json()),
       fetch("/api/clients").then((res) => res.json()).catch(() => ({ clients: [] })),
+      fetch("/api/folders").then((res) => res.json()).catch(() => ({ folders: [] })),
     ])
-      .then(([data, cliData]) => {
+      .then(([data, cliData, foldersData]) => {
         if (!active) return;
         if (data.error) {
           setError(data.error);
@@ -113,6 +113,7 @@ export default function ContractWorkspacePage() {
           setProfile(data.profile ?? null);
           setLogoUrl(data.logoUrl ?? null);
           setClients(cliData.clients ?? []);
+          setFolders(foldersData.folders ?? []);
         }
       })
       .catch(() => {
@@ -136,6 +137,7 @@ export default function ContractWorkspacePage() {
         body: JSON.stringify({
           title: next.title,
           client_id: next.client_id,
+          folder_id: next.folder_id ?? null,
           theme: next.theme,
           page_size: next.page_size,
           country: next.country,
@@ -485,22 +487,19 @@ export default function ContractWorkspacePage() {
                 <label className="mb-1 block text-[11px] text-neutral-500">Carpeta</label>
                 <select
                   disabled={contract.is_locked}
-                  value={getDocumentFolder(contract.variables_values)}
+                  value={contract.folder_id ?? ""}
                   onChange={(e) =>
                     scheduleAutoSave({
                       ...contract,
-                      variables_values: {
-                        ...(contract.variables_values ?? {}),
-                        [DOC_FOLDER_VAR_KEY]: e.target.value,
-                      },
+                      folder_id: e.target.value || null,
                     })
                   }
                   className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   <option value="">Sin carpeta</option>
-                  {getDocumentFolders(profile?.brand_settings).map((f) => (
-                    <option key={f} value={f}>
-                      {f}
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
                     </option>
                   ))}
                 </select>

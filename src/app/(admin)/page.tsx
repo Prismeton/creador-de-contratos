@@ -21,18 +21,15 @@ import {
   FolderPlus,
   X,
 } from "lucide-react";
-import type { BrandSettings, Client, ContractStatus, PageSize } from "@/types/database";
-import {
-  getDocumentAudience,
-  getDocumentFolder,
-  getDocumentFolders,
-} from "@/lib/documents/folders";
+import type { Client, ContractStatus, DocumentFolder, PageSize } from "@/types/database";
+import { getDocumentAudience } from "@/lib/documents/folders";
 
 interface ContractListItem {
   id: string;
   title: string;
   status: ContractStatus;
   is_archived: boolean;
+  folder_id: string | null;
   page_size: PageSize;
   current_version: number;
   is_locked: boolean;
@@ -101,8 +98,7 @@ export default function ContractsDashboardPage() {
   const [toDate, setToDate] = useState("");
   const [includeArchived, setIncludeArchived] = useState(false);
 
-  const [folders, setFolders] = useState<string[]>([]);
-  const [brandSettings, setBrandSettings] = useState<BrandSettings | null>(null);
+  const [folders, setFolders] = useState<DocumentFolder[]>([]);
   const [addingFolder, setAddingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
 
@@ -137,49 +133,41 @@ export default function ContractsDashboardPage() {
       .then((r) => r.json())
       .then((d) => setClients(d.clients ?? []))
       .catch(() => null);
-    fetch("/api/settings")
+    fetch("/api/folders")
       .then((r) => r.json())
-      .then((d) => {
-        if (d.profile?.brand_settings) {
-          setBrandSettings(d.profile.brand_settings);
-          setFolders(getDocumentFolders(d.profile.brand_settings));
-        }
-      })
+      .then((d) => setFolders(d.folders ?? []))
       .catch(() => null);
   }, []);
-
-  const persistFolders = async (nextFolders: string[]) => {
-    setFolders(nextFolders);
-    const baseBrand: BrandSettings = brandSettings ?? {
-      primaryColor: "#171717",
-      accentColor: "#171717",
-      fontFamily: "Inter",
-    };
-    const nextBrand = { ...baseBrand, folders: nextFolders };
-    setBrandSettings(nextBrand);
-    await fetch("/api/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ brand_settings: nextBrand }),
-    }).catch(() => null);
-  };
 
   const handleAddFolder = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = newFolderName.trim();
     if (!clean) return;
-    if (!folders.includes(clean)) {
-      await persistFolders([...folders, clean]);
+    const res = await fetch("/api/folders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: clean }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.folder) {
+      setFolders((prev) =>
+        prev.some((f) => f.id === data.folder.id) ? prev : [...prev, data.folder]
+      );
+      setFolderFilter(data.folder.id);
     }
     setNewFolderName("");
     setAddingFolder(false);
-    setFolderFilter(clean);
   };
 
-  const handleRemoveFolder = async (folder: string) => {
-    const next = folders.filter((f) => f !== folder);
-    await persistFolders(next);
-    if (folderFilter === folder) setFolderFilter("");
+  const handleRemoveFolder = async (folder: DocumentFolder) => {
+    const res = await fetch(`/api/folders/${folder.id}`, { method: "DELETE" });
+    if (res.ok) {
+      setFolders((prev) => prev.filter((f) => f.id !== folder.id));
+      setContracts((prev) =>
+        prev.map((c) => (c.folder_id === folder.id ? { ...c, folder_id: null } : c))
+      );
+      if (folderFilter === folder.id) setFolderFilter("");
+    }
   };
 
   useEffect(() => {
@@ -311,13 +299,11 @@ export default function ContractsDashboardPage() {
           </button>
 
           {folders.map((folder) => {
-            const count = contracts.filter(
-              (c) => getDocumentFolder(c.variables_values) === folder
-            ).length;
-            const active = folderFilter === folder;
+            const count = contracts.filter((c) => c.folder_id === folder.id).length;
+            const active = folderFilter === folder.id;
             return (
               <div
-                key={folder}
+                key={folder.id}
                 className={`group relative flex flex-col justify-between rounded-xl border p-4 transition-all ${
                   active
                     ? "border-neutral-900 bg-neutral-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-900"
@@ -326,7 +312,7 @@ export default function ContractsDashboardPage() {
               >
                 <button
                   type="button"
-                  title={`Eliminar carpeta ${folder}`}
+                  title={`Eliminar carpeta ${folder.name}`}
                   onClick={() => handleRemoveFolder(folder)}
                   className={`absolute right-2.5 top-2.5 rounded p-1 opacity-0 transition-opacity group-hover:opacity-100 ${
                     active
@@ -338,12 +324,12 @@ export default function ContractsDashboardPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFolderFilter(folder)}
+                  onClick={() => setFolderFilter(folder.id)}
                   className="flex flex-1 flex-col items-start justify-between text-left"
                 >
                   <Folder className="mb-3 h-6 w-6" />
                   <div>
-                    <p className="text-sm font-semibold">{folder}</p>
+                    <p className="text-sm font-semibold">{folder.name}</p>
                     <p
                       className={`text-xs ${
                         active
@@ -378,8 +364,7 @@ export default function ContractsDashboardPage() {
                     : "text-neutral-500 dark:text-neutral-400"
                 }`}
               >
-                Provisional (
-                {contracts.filter((c) => !getDocumentFolder(c.variables_values)).length})
+                Provisional ({contracts.filter((c) => !c.folder_id).length})
               </p>
             </div>
           </button>
@@ -473,10 +458,9 @@ export default function ContractsDashboardPage() {
 
       {(() => {
         const filteredContracts = contracts.filter((c) => {
-          const docFolder = getDocumentFolder(c.variables_values);
           const docAudience = getDocumentAudience(c.variables_values);
-          if (folderFilter === "__none__" && docFolder) return false;
-          if (folderFilter && folderFilter !== "__none__" && docFolder !== folderFilter) {
+          if (folderFilter === "__none__" && c.folder_id) return false;
+          if (folderFilter && folderFilter !== "__none__" && c.folder_id !== folderFilter) {
             return false;
           }
           if (audienceFilter && docAudience !== audienceFilter) return false;
@@ -523,7 +507,7 @@ export default function ContractsDashboardPage() {
                 {filteredContracts.map((c) => {
                   const badge = STATUS_LABELS[c.status] ?? STATUS_LABELS.draft;
                   const expiringSoon = isExpiringSoon(c);
-                  const docFolder = getDocumentFolder(c.variables_values);
+                  const docFolderName = folders.find((f) => f.id === c.folder_id)?.name ?? "";
                   const docAudience = getDocumentAudience(c.variables_values);
                   const empName = c.variables_values?.empleado_nombre;
                   return (
@@ -560,9 +544,9 @@ export default function ContractsDashboardPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        {docFolder ? (
+                        {docFolderName ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                            <Folder className="h-3 w-3" /> {docFolder}
+                            <Folder className="h-3 w-3" /> {docFolderName}
                           </span>
                         ) : (
                           <span className="text-neutral-400">Sin carpeta</span>
