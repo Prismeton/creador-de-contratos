@@ -4,7 +4,14 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sanitizeTipTapDocument } from "@/lib/security/sanitize";
 import { buildClientVariables, buildCompanyVariables } from "@/lib/variables/engine";
-import { DOC_AUDIENCE_VAR_KEY } from "@/lib/documents/folders";
+import {
+  DOC_AUDIENCE_VAR_KEY,
+  DOC_SIGNATURE_MODE_VAR_KEY,
+} from "@/lib/documents/folders";
+import {
+  SIGNATURE_SLOTS_VAR_KEY,
+  serializeSignatureSlots,
+} from "@/lib/signatures/slots";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
 const BLANK_DOCUMENT_CONTENT: TipTapDocument = {
@@ -22,6 +29,7 @@ const createContractSchema = z.object({
   client_id: z.string().uuid().nullable().optional(),
   folder_id: z.string().uuid().nullable().optional(),
   audience: z.enum(["client", "employee"]).default("client"),
+  signature_mode: z.enum(["multi", "solo"]).default("multi"),
   employee_name: z.string().max(200).optional(),
   employee_role: z.string().max(200).optional(),
   employee_id: z.string().max(100).optional(),
@@ -132,7 +140,19 @@ export async function POST(request: Request) {
       ...buildCompanyVariables(profile),
       ...clientVars,
       [DOC_AUDIENCE_VAR_KEY]: parsed.data.audience,
+      [DOC_SIGNATURE_MODE_VAR_KEY]: parsed.data.signature_mode,
     };
+    if (parsed.data.signature_mode === "solo") {
+      const companyName = profile?.legal_name || "Prismeton";
+      initialVars[SIGNATURE_SLOTS_VAR_KEY] = serializeSignatureSlots([
+        {
+          id: "admin",
+          name: profile?.representative_name || companyName,
+          role: `Por ${companyName}`,
+          binding: "admin",
+        },
+      ]);
+    }
     if (parsed.data.audience === "employee") {
       if (parsed.data.employee_name?.trim()) {
         initialVars.empleado_nombre = parsed.data.employee_name.trim();

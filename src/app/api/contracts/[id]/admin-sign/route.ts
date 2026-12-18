@@ -10,6 +10,7 @@ import { computeContractHash } from "@/lib/security/hash";
 import { generateContractPdfBuffer } from "@/lib/export/pdf";
 import { loadContractForExport, safeFilename } from "@/lib/export/load-contract";
 import { sendEmail } from "@/lib/email/resend";
+import { getSignatureMode } from "@/lib/documents/folders";
 
 const adminSignSchema = z.object({
   signerName: z.string().min(2).max(200),
@@ -47,7 +48,17 @@ export async function POST(
     if (!contract) {
       return NextResponse.json({ error: "Contrato no encontrado" }, { status: 404 });
     }
-    if (contract.status !== "client_signed") {
+    const signatureMode = getSignatureMode(contract.variables_values);
+    const isSolo = signatureMode === "solo";
+
+    if (isSolo) {
+      if (contract.status === "signed" || contract.status === "cancelled") {
+        return NextResponse.json(
+          { error: "Este documento ya está firmado o cancelado." },
+          { status: 409 }
+        );
+      }
+    } else if (contract.status !== "client_signed") {
       return NextResponse.json(
         {
           error:
@@ -190,46 +201,52 @@ export async function POST(
 
     await supabase.from("contract_status_events").insert({
       contract_id: contract.id,
-      from_status: "client_signed",
+      from_status: contract.status,
       to_status: "signed",
       actor_type: "admin",
-      note: `Contrato firmado completamente por ${parsed.data.signerName.trim()}. PDF final generado.`,
+      note: isSolo
+        ? `Documento firmado únicamente por ${parsed.data.signerName.trim()} (sin envío a terceros). PDF final generado.`
+        : `Contrato firmado completamente por ${parsed.data.signerName.trim()}. PDF final generado.`,
     });
 
-    // Enviar PDF final automáticamente solo a la persona que firmó (sin copia al admin)
-    const { data: lastLink } = await supabase
-      .from("signing_links")
-      .select("recipient_email")
-      .eq("contract_id", contract.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // Enviar PDF final automáticamente solo en documentos de 2+ firmas
+    let signerEmail: string | null = null;
+    if (!isSolo) {
+      const { data: lastLink } = await supabase
+        .from("signing_links")
+        .select("recipient_email")
+        .eq("contract_id", contract.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-    const recipients = lastLink?.recipient_email ? [lastLink.recipient_email] : [];
+      signerEmail = lastLink?.recipient_email ?? null;
+      const recipients = signerEmail ? [signerEmail] : [];
 
-    if (pdfBuffer && recipients.length > 0) {
-      await sendEmail({
-        to: recipients,
-        subject: `Contrato firmado (completo): ${contract.title}`,
-        html: `
-          <div style="font-family: sans-serif; color: #1e293b;">
-            <h2>Contrato firmado por ambas partes</h2>
-            <p>Adjunto encontrarás el PDF final firmado de <strong>${contract.title}</strong>, incluyendo el Certificado de Firma Electrónica.</p>
-            <p style="font-size: 12px; color: #64748b;">Hash SHA-256: <code>${documentHash}</code></p>
-          </div>
-        `,
-        attachments: [
-          {
-            filename: safeFilename(contract.title, "pdf"),
-            content: pdfBuffer,
-          },
-        ],
-      });
+      if (pdfBuffer && recipients.length > 0) {
+        await sendEmail({
+          to: recipients,
+          subject: `Contrato firmado (completo): ${contract.title}`,
+          html: `
+            <div style="font-family: sans-serif; color: #1e293b;">
+              <h2>Contrato firmado por ambas partes</h2>
+              <p>Adjunto encontrarás el PDF final firmado de <strong>${contract.title}</strong>, incluyendo el Certificado de Firma Electrónica.</p>
+              <p style="font-size: 12px; color: #64748b;">Hash SHA-256: <code>${documentHash}</code></p>
+            </div>
+          `,
+          attachments: [
+            {
+              filename: safeFilename(contract.title, "pdf"),
+              content: pdfBuffer,
+            },
+          ],
+        });
+      }
     }
 
     return NextResponse.json({
       contract: updatedContract,
-      signerEmail: lastLink?.recipient_email ?? null,
+      signerEmail,
     });
   } catch (err) {
     if (err instanceof Error && err.message === "UNAUTHORIZED") {

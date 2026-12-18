@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FilePlus, Loader2, AlertCircle, Sparkles, AlertTriangle, Users, Briefcase, Folder } from "lucide-react";
 import type { Client, ContractTheme, DocumentFolder, PageSize, Template } from "@/types/database";
 import { SUPPORTED_COUNTRIES, SUPPORTED_LANGUAGES } from "@/lib/templates/jurisdiction";
-import type { DocumentAudience } from "@/lib/documents/folders";
+import type { DocumentAudience, SignatureMode } from "@/lib/documents/folders";
 
 export default function NewContractPage() {
   const router = useRouter();
@@ -21,6 +21,7 @@ export default function NewContractPage() {
   const [folderId, setFolderId] = useState<string>("");
   const [customFolder, setCustomFolder] = useState<string>("");
   const [audience, setAudience] = useState<DocumentAudience>("client");
+  const [signatureMode, setSignatureMode] = useState<SignatureMode>("multi");
   const [employeeName, setEmployeeName] = useState("");
   const [employeeRole, setEmployeeRole] = useState("");
   const [employeeId, setEmployeeId] = useState("");
@@ -103,6 +104,7 @@ export default function NewContractPage() {
           client_id: audience === "client" ? clientId || null : null,
           folder_id: resolvedFolderId,
           audience,
+          signature_mode: signatureMode,
           employee_name: audience === "employee" ? employeeName : undefined,
           employee_role: audience === "employee" ? employeeRole : undefined,
           employee_id: audience === "employee" ? employeeId : undefined,
@@ -241,7 +243,44 @@ export default function NewContractPage() {
             </div>
           </div>
 
-          {/* 2. ¿Qué tipo de documento / carpeta es? */}
+          {/* 2. ¿Quién firma este documento? */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+              ¿Quién firma este documento?
+            </label>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setSignatureMode("multi")}
+                className={`flex flex-col items-start rounded-lg border px-4 py-2.5 text-left transition-colors ${
+                  signatureMode === "multi"
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                <span className="text-sm font-medium">2 o más firmas (yo y otros)</span>
+                <span className="text-[11px] opacity-80">
+                  Envía enlace de firma y PDF final al destinatario
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSignatureMode("solo")}
+                className={`flex flex-col items-start rounded-lg border px-4 py-2.5 text-left transition-colors ${
+                  signatureMode === "solo"
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
+                <span className="text-sm font-medium">Solo mi firma (solo yo)</span>
+                <span className="text-[11px] opacity-80">
+                  Firma directa sin enviar correos a terceros
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3. ¿Qué tipo de documento / carpeta es? */}
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300">
               <Folder className="h-4 w-4" /> Tipo / Carpeta del documento

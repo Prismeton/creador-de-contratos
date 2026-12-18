@@ -69,18 +69,12 @@ export async function DELETE(
 
     const { data: existing } = await supabase
       .from("templates")
-      .select("id, is_system")
+      .select("id")
       .eq("id", id)
       .maybeSingle();
 
     if (!existing) {
       return NextResponse.json({ error: "Plantilla no encontrada" }, { status: 404 });
-    }
-    if (existing.is_system) {
-      return NextResponse.json(
-        { error: "Las plantillas predeterminadas del sistema no se pueden eliminar. Puedes duplicarlas para personalizarlas." },
-        { status: 403 }
-      );
     }
 
     const { error } = await supabase.from("templates").delete().eq("id", id);

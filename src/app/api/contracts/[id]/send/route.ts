@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateSigningToken } from "@/lib/security/hash";
 import { sendEmail } from "@/lib/email/resend";
+import { getSignatureMode } from "@/lib/documents/folders";
 
 const sendSchema = z.object({
   recipientEmail: z.string().email("Correo de cliente inválido"),
@@ -40,6 +41,15 @@ export async function POST(
     if (contract.status === "signed" || contract.status === "cancelled") {
       return NextResponse.json(
         { error: "No se puede enviar un contrato firmado o cancelado." },
+        { status: 400 }
+      );
+    }
+    if (getSignatureMode(contract.variables_values) === "solo") {
+      return NextResponse.json(
+        {
+          error:
+            "Este documento está configurado como 'Solo mi firma'. Cámbialo a '2 o más firmas' si deseas enviarlo a otra persona.",
+        },
         { status: 400 }
       );
     }

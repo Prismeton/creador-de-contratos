@@ -342,16 +342,14 @@ export default function TemplatesPage() {
                   >
                     <Edit3 className="h-4 w-4" />
                   </button>
-                  {!t.is_system && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(t.id)}
-                      title="Eliminar plantilla"
-                      className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(t.id)}
+                    title="Eliminar plantilla"
+                    className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             </div>

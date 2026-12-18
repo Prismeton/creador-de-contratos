@@ -61,7 +61,9 @@ import {
 } from "@/lib/signatures/slots";
 import {
   DOC_AUDIENCE_VAR_KEY,
+  DOC_SIGNATURE_MODE_VAR_KEY,
   getDocumentAudience,
+  getSignatureMode,
 } from "@/lib/documents/folders";
 
 const OPTIONAL_SECTION_LABELS: Array<{ key: keyof OptionalSections; label: string }> = [
@@ -524,6 +526,28 @@ export default function ContractWorkspacePage() {
                   <option value="employee">Empleado</option>
                 </select>
               </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] text-neutral-500">
+                Modo de firma
+              </label>
+              <select
+                disabled={contract.is_locked}
+                value={getSignatureMode(contract.variables_values)}
+                onChange={(e) =>
+                  scheduleAutoSave({
+                    ...contract,
+                    variables_values: {
+                      ...(contract.variables_values ?? {}),
+                      [DOC_SIGNATURE_MODE_VAR_KEY]: e.target.value,
+                    },
+                  })
+                }
+                className="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+              >
+                <option value="multi">2 o más firmas (yo y otros)</option>
+                <option value="solo">Solo mi firma (sin enviar correo)</option>
+              </select>
             </div>
           </div>
 

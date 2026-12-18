@@ -19,6 +19,7 @@ import {
   SignatureCapture,
   type SignatureCaptureValue,
 } from "@/components/signature/SignatureCapture";
+import { getSignatureMode } from "@/lib/documents/folders";
 
 interface StatusEvent {
   id: string;
@@ -229,15 +230,28 @@ export function SigningFlowPanel({
     }
   };
 
+  const isSolo = getSignatureMode(contract.variables_values) === "solo";
+
   return (
     <div className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <h2 className="flex items-center gap-1.5 text-sm font-semibold text-neutral-900 dark:text-white">
         <PenTool className="h-4 w-4 text-neutral-900" />
-        Firma Remota y Estados
+        {isSolo ? "Firma Directa (Solo yo)" : "Firma Remota y Estados"}
       </h2>
 
       <div className="space-y-2">
-        {contract.status === "client_signed" && (
+        {isSolo && !["signed", "cancelled"].includes(contract.status) && (
+          <button
+            type="button"
+            onClick={() => setAdminSignOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-3 py-2 text-xs font-bold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            Firmar ahora (Solo mi firma)
+          </button>
+        )}
+
+        {!isSolo && contract.status === "client_signed" && (
           <button
             type="button"
             onClick={() => setAdminSignOpen(true)}
@@ -248,7 +262,7 @@ export function SigningFlowPanel({
           </button>
         )}
 
-        {!["signed", "cancelled", "client_signed"].includes(contract.status) && (
+        {!isSolo && !["signed", "cancelled", "client_signed"].includes(contract.status) && (
           <button
             type="button"
             onClick={() => {
@@ -267,7 +281,7 @@ export function SigningFlowPanel({
           <>
             <div className="flex items-center gap-2 rounded-lg bg-neutral-100 p-2.5 text-xs font-medium text-neutral-900 dark:bg-neutral-100 dark:text-neutral-900">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>Firmado por ambas partes</span>
+              <span>{isSolo ? "Firmado (solo tu firma)" : "Firmado por ambas partes"}</span>
             </div>
             <button
               type="button"

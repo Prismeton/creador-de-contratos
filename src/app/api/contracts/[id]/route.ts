@@ -146,18 +146,57 @@ export async function DELETE(
 
     const { data: existing } = await supabase
       .from("contracts")
-      .select("id, is_locked")
+      .select("id, is_locked, status, signed_pdf_path")
       .eq("id", id)
       .maybeSingle();
 
     if (!existing) {
       return NextResponse.json({ error: "Contrato no encontrado" }, { status: 404 });
     }
-    if (existing.is_locked) {
+
+    const { data: signatures } = await supabase
+      .from("contract_signatures")
+      .select("signer_role, signer_name, signer_email, signature_image_path")
+      .eq("contract_id", id);
+
+    const externalSignersMap = new Map<string, { name: string; email: string }>();
+    for (const sig of signatures ?? []) {
+      if (sig.signer_role === "client" && sig.signer_email) {
+        const key = sig.signer_email.toLowerCase();
+        if (!externalSignersMap.has(key)) {
+          externalSignersMap.set(key, {
+            name: sig.signer_name || sig.signer_email,
+            email: sig.signer_email,
+          });
+        }
+      }
+    }
+
+    const externalSigners = Array.from(externalSignersMap.values());
+    if (externalSigners.length > 0) {
       return NextResponse.json(
-        { error: "No se puede eliminar un contrato firmado y bloqueado." },
+        {
+          error:
+            "Este documento fue firmado por otra persona. Para eliminarlo debes solicitar su aprobación y firma.",
+          requiresApproval: true,
+          signers: externalSigners,
+        },
         { status: 403 }
       );
+    }
+
+    // Limpieza best-effort de archivos en Storage
+    if (existing.signed_pdf_path) {
+      await supabase.storage
+        .from("signed-contracts")
+        .remove([existing.signed_pdf_path])
+        .catch(() => null);
+    }
+    const sigPaths = (signatures ?? [])
+      .map((s) => s.signature_image_path)
+      .filter((p): p is string => Boolean(p));
+    if (sigPaths.length > 0) {
+      await supabase.storage.from("signatures").remove(sigPaths).catch(() => null);
     }
 
     const { error } = await supabase.from("contracts").delete().eq("id", id);

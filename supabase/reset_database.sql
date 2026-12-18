@@ -5,6 +5,7 @@
 -- ============================================================================
 
 truncate table
+  public.contract_deletion_requests,
   public.contract_signatures,
   public.contract_status_events,
   public.signing_links,
