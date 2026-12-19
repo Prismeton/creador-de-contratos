@@ -108,24 +108,24 @@ const styles = StyleSheet.create({
   h1: {
     fontSize: 16.2,
     fontWeight: "bold",
-    marginTop: 3,
-    marginBottom: 2.4,
+    marginTop: 0,
+    marginBottom: 0,
     lineHeight: 1.25,
     color: "#171717",
   },
   h2: {
     fontSize: 12.6,
     fontWeight: "bold",
-    marginTop: 4.2,
-    marginBottom: 1.8,
+    marginTop: 0,
+    marginBottom: 0,
     lineHeight: 1.25,
     color: "#171717",
   },
   h3: {
     fontSize: 11.4,
     fontWeight: "bold",
-    marginTop: 3,
-    marginBottom: 1.2,
+    marginTop: 0,
+    marginBottom: 0,
     lineHeight: 1.25,
     color: "#171717",
   },
@@ -480,7 +480,7 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
       case "bulletList":
         return (
-          <View key={idx} style={{ marginBottom: 6 }}>
+          <View key={idx} style={{ marginTop: 0, marginBottom: 0 }}>
             {node.content?.map((li, liIdx) => {
               const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
               const maxPt = getMaxRunFontSizePt(inlineNodes, 10.5);
@@ -496,7 +496,7 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
       case "orderedList":
         return (
-          <View key={idx} style={{ marginBottom: 6 }}>
+          <View key={idx} style={{ marginTop: 0, marginBottom: 0 }}>
             {node.content?.map((li, liIdx) => {
               const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
               const maxPt = getMaxRunFontSizePt(inlineNodes, 10.5);
@@ -592,7 +592,14 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
               paddingBottom: 12,
             }}
           >
-            <Text style={{ fontSize: 9, letterSpacing: 1.5, color: "#64748b" }}>
+            <Text
+              style={{
+                fontSize: 9,
+                fontWeight: "bold",
+                letterSpacing: 1.5,
+                color: "#737373",
+              }}
+            >
               {options.companyName.toUpperCase()}
             </Text>
             {options.logoBuffer && (
@@ -605,19 +612,20 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
             <Text
               style={{
                 fontSize: 9,
+                fontWeight: "bold",
                 letterSpacing: 2,
-                color: "#94a3b8",
-                marginBottom: 10,
+                color: "#a3a3a3",
+                marginBottom: 12,
               }}
             >
               {(options.variables.portada_etiqueta?.trim() || "DOCUMENTO OFICIAL").toUpperCase()}
             </Text>
             <Text
               style={{
-                fontSize: 22,
+                fontSize: 27,
                 fontWeight: "bold",
                 textAlign: "center",
-                color: "#0f172a",
+                color: "#171717",
               }}
             >
               {options.title}
@@ -626,14 +634,22 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
               <Text
                 style={{
                   fontSize: 12,
-                  color: "#475569",
+                  color: "#525252",
                   textAlign: "center",
-                  marginTop: 10,
+                  marginTop: 12,
                 }}
               >
                 {options.variables.portada_subtitulo}
               </Text>
             ) : null}
+            <View
+              style={{
+                width: 48,
+                height: 1.5,
+                backgroundColor: "#171717",
+                marginTop: 24,
+              }}
+            />
           </View>
 
           <View
@@ -641,25 +657,62 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
               flexDirection: "row",
               justifyContent: "space-between",
               borderTopWidth: 1,
-              borderTopColor: "#e2e8f0",
-              paddingTop: 14,
+              borderTopColor: "#e5e5e5",
+              paddingTop: 24,
             }}
           >
             <View>
-              <Text style={{ fontSize: 8, color: "#94a3b8" }}>PREPARADO PARA</Text>
-              <Text style={{ fontSize: 10, fontWeight: "bold", marginTop: 2 }}>
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontWeight: "bold",
+                  letterSpacing: 0.8,
+                  color: "#a3a3a3",
+                }}
+              >
+                PREPARADO PARA
+              </Text>
+              <Text
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: "bold",
+                  color: "#171717",
+                  marginTop: 3,
+                }}
+              >
                 {options.variables.cliente_empresa ||
                   options.variables.cliente_nombre ||
                   "Cliente"}
               </Text>
+              {options.variables.cliente_empresa && options.variables.cliente_nombre ? (
+                <Text style={{ fontSize: 9, color: "#525252", marginTop: 1 }}>
+                  {options.variables.cliente_nombre}
+                </Text>
+              ) : null}
             </View>
             <View style={{ alignItems: "flex-end" }}>
-              <Text style={{ fontSize: 8, color: "#94a3b8" }}>EMITIDO POR</Text>
-              <Text style={{ fontSize: 10, fontWeight: "bold", marginTop: 2 }}>
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontWeight: "bold",
+                  letterSpacing: 0.8,
+                  color: "#a3a3a3",
+                }}
+              >
+                EMITIDO POR
+              </Text>
+              <Text
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: "bold",
+                  color: "#171717",
+                  marginTop: 3,
+                }}
+              >
                 {options.companyName}
               </Text>
               {options.variables.fecha_actual ? (
-                <Text style={{ fontSize: 8.5, color: "#64748b", marginTop: 2 }}>
+                <Text style={{ fontSize: 9, color: "#737373", marginTop: 1 }}>
                   {options.variables.fecha_actual}
                 </Text>
               ) : null}

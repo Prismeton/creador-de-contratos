@@ -55,16 +55,16 @@
 .contract-prose h1 {
   font-size: 1.35rem;
   font-weight: 700;
-  margin-bottom: 0.2rem;
-  margin-top: 0.25rem;
+  margin-bottom: 0;
+  margin-top: 0;
   line-height: 1.25;
 }
 
 .contract-prose h2 {
   font-size: 1.05rem;
   font-weight: 700;
-  margin-top: 0.35rem;
-  margin-bottom: 0.15rem;
+  margin-top: 0;
+  margin-bottom: 0;
   line-height: 1.25;
   counter-increment: clause;
 }
@@ -75,9 +75,9 @@
 
 .contract-prose h3 {
   font-size: 0.95rem;
-  font-weight: 600;
-  margin-top: 0.25rem;
-  margin-bottom: 0.1rem;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 0;
   line-height: 1.25;
 }
 
@@ -90,13 +90,20 @@
 .contract-prose ul {
   list-style-type: disc;
   padding-left: 1.4rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .contract-prose ol {
   list-style-type: decimal;
   padding-left: 1.4rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.contract-prose li {
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .contract-prose table {

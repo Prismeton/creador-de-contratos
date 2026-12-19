@@ -133,8 +133,9 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
           new TextRun({
             text: options.companyName.toUpperCase(),
             font: DEFAULT_FONT,
+            bold: true,
             size: 18,
-            color: "64748b",
+            color: "737373",
           }),
         ],
       }),
@@ -143,10 +144,23 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         spacing: { before: 400, after: 240 },
         children: [
           new TextRun({
+            text: (options.variables.portada_etiqueta?.trim() || "DOCUMENTO OFICIAL").toUpperCase(),
+            font: DEFAULT_FONT,
+            bold: true,
+            size: 18,
+            color: "a3a3a3",
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 120, after: 240 },
+        children: [
+          new TextRun({
             text: options.title,
             font: DEFAULT_FONT,
             bold: true,
-            size: 44,
+            size: 54,
             color: "171717",
           }),
         ],
@@ -294,7 +308,7 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 60, after: 48, line: LINE_SPACING_125 },
+            spacing: { before: 0, after: 0, line: LINE_SPACING_125 },
             children: buildTextRuns(node.content, 32, true),
           })
         );
@@ -302,7 +316,7 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 60, after: 24, line: LINE_SPACING_125 },
+            spacing: { before: 0, after: 0, line: LINE_SPACING_125 },
             children: buildTextRuns(node.content, 23, true),
           })
         );
@@ -312,7 +326,7 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 84, after: 36, line: LINE_SPACING_125 },
+            spacing: { before: 0, after: 0, line: LINE_SPACING_125 },
             children: [
               ...(prefix
                 ? [
@@ -340,13 +354,13 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
       );
     } else if (node.type === "bulletList") {
       const items = node.content ?? [];
-      items.forEach((li, idx) => {
+      items.forEach((li) => {
         children.push(
           new Paragraph({
             bullet: { level: 0 },
             spacing: {
               before: 0,
-              after: idx === items.length - 1 ? 120 : 0,
+              after: 0,
               line: LINE_SPACING_135,
             },
             children: buildTextRuns(extractInlineNodesFromListItem(li), DEFAULT_HALF_PT),
@@ -360,7 +374,7 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
           new Paragraph({
             spacing: {
               before: 0,
-              after: idx === items.length - 1 ? 120 : 0,
+              after: 0,
               line: LINE_SPACING_135,
             },
             indent: { left: 360 },
