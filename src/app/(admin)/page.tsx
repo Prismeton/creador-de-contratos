@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { Client, ContractStatus, DocumentFolder, PageSize } from "@/types/database";
 import { getDocumentAudience } from "@/lib/documents/folders";
+import { PasswordConfirmModal } from "@/components/layout/PasswordConfirmModal";
 
 interface ContractListItem {
   id: string;
@@ -102,6 +103,12 @@ export default function ContractsDashboardPage() {
   const [addingFolder, setAddingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
 
+  const [passwordTarget, setPasswordTarget] = useState<
+    | { type: "folder"; folder: DocumentFolder }
+    | { type: "contract"; contract: ContractListItem }
+    | null
+  >(null);
+
   const [deleteModal, setDeleteModal] = useState<{
     contractId: string;
     title: string;
@@ -173,22 +180,8 @@ export default function ContractsDashboardPage() {
     setAddingFolder(false);
   };
 
-  const handleRemoveFolder = async (folder: DocumentFolder) => {
-    if (
-      !confirm(
-        `¿Eliminar la carpeta "${folder.name}"? Los documentos dentro quedarán en "Sin carpeta".`
-      )
-    ) {
-      return;
-    }
-    const res = await fetch(`/api/folders/${folder.id}`, { method: "DELETE" });
-    if (res.ok) {
-      setFolders((prev) => prev.filter((f) => f.id !== folder.id));
-      setContracts((prev) =>
-        prev.map((c) => (c.folder_id === folder.id ? { ...c, folder_id: null } : c))
-      );
-      if (folderFilter === folder.id) setFolderFilter("");
-    }
+  const handleRemoveFolder = (folder: DocumentFolder) => {
+    setPasswordTarget({ type: "folder", folder });
   };
 
   useEffect(() => {
@@ -199,24 +192,70 @@ export default function ContractsDashboardPage() {
   }, [loadContracts]);
 
   const handleDelete = async (c: ContractListItem) => {
-    if (!c.is_locked) {
-      if (!confirm(`¿Eliminar el documento "${c.title}"?`)) return;
+    // Si está bloqueado/firmado, primero verificamos si requiere aprobación de terceros
+    if (c.is_locked) {
+      const checkRes = await fetch(`/api/contracts/${c.id}`, { method: "DELETE" });
+      const checkData = await checkRes.json().catch(() => ({}));
+      if (checkRes.status === 403 && checkData.requiresApproval) {
+        setDeleteReason("");
+        setDeleteReqResults(null);
+        setDeleteModal({
+          contractId: c.id,
+          title: c.title,
+          signers: checkData.signers ?? [],
+        });
+        return;
+      }
     }
-    const res = await fetch(`/api/contracts/${c.id}`, { method: "DELETE" });
+    setPasswordTarget({ type: "contract", contract: c });
+  };
+
+  const handleConfirmPasswordDelete = async (password: string): Promise<string | null> => {
+    if (!passwordTarget) return null;
+    const headers = { "x-confirm-password": encodeURIComponent(password) };
+
+    if (passwordTarget.type === "folder") {
+      const { folder } = passwordTarget;
+      const res = await fetch(`/api/folders/${folder.id}`, {
+        method: "DELETE",
+        headers,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return data.error ?? "No se pudo eliminar la carpeta.";
+      }
+      setFolders((prev) => prev.filter((f) => f.id !== folder.id));
+      setContracts((prev) =>
+        prev.map((c) => (c.folder_id === folder.id ? { ...c, folder_id: null } : c))
+      );
+      if (folderFilter === folder.id) setFolderFilter("");
+      setPasswordTarget(null);
+      return null;
+    }
+
+    const { contract } = passwordTarget;
+    const res = await fetch(`/api/contracts/${contract.id}`, {
+      method: "DELETE",
+      headers,
+    });
     const data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      setContracts((prev) => prev.filter((item) => item.id !== c.id));
-    } else if (res.status === 403 && data.requiresApproval) {
+    if (res.status === 403 && data.requiresApproval) {
+      setPasswordTarget(null);
       setDeleteReason("");
       setDeleteReqResults(null);
       setDeleteModal({
-        contractId: c.id,
-        title: c.title,
+        contractId: contract.id,
+        title: contract.title,
         signers: data.signers ?? [],
       });
-    } else {
-      alert(data.error ?? "No se pudo eliminar el documento.");
+      return null;
     }
+    if (!res.ok) {
+      return data.error ?? "No se pudo eliminar el documento.";
+    }
+    setContracts((prev) => prev.filter((item) => item.id !== contract.id));
+    setPasswordTarget(null);
+    return null;
   };
 
   const handleSendDeletionRequest = async (e: React.FormEvent) => {
@@ -821,6 +860,24 @@ export default function ContractsDashboardPage() {
           </div>
         </div>
       )}
+
+      <PasswordConfirmModal
+        open={passwordTarget !== null}
+        title={
+          passwordTarget?.type === "folder"
+            ? "Eliminar carpeta"
+            : "Eliminar documento"
+        }
+        description={
+          passwordTarget?.type === "folder"
+            ? `¿Eliminar la carpeta "${passwordTarget.folder.name}"? Los documentos dentro quedarán en "Sin carpeta".`
+            : passwordTarget?.type === "contract"
+            ? `¿Eliminar definitivamente "${passwordTarget.contract.title}"?`
+            : ""
+        }
+        onCancel={() => setPasswordTarget(null)}
+        onConfirm={handleConfirmPasswordDelete}
+      />
     </div>
   );
 }

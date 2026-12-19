@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/admin";
+import { requireAdmin, requireAdminWithPassword } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sanitizeTipTapDocument } from "@/lib/security/sanitize";
 import type { TipTapDocument } from "@/types/database";
@@ -136,7 +136,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -183,6 +183,11 @@ export async function DELETE(
         },
         { status: 403 }
       );
+    }
+
+    const pwCheck = await requireAdminWithPassword(request);
+    if (!pwCheck.ok) {
+      return NextResponse.json({ error: pwCheck.error }, { status: pwCheck.status });
     }
 
     // Limpieza best-effort de archivos en Storage

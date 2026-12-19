@@ -1,3 +1,4 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -53,4 +54,72 @@ export async function requireAdmin() {
     throw new Error("UNAUTHORIZED");
   }
   return user;
+}
+
+/**
+ * Exige autenticación de administrador y valida la contraseña actual de su cuenta
+ * (enviada en el header `x-confirm-password` o en el body JSON `{ password }`).
+ */
+export async function requireAdminWithPassword(
+  request: Request
+): Promise<{ ok: true; email: string } | { ok: false; status: number; error: string }> {
+  const user = await requireAdmin();
+  if (!user.email) {
+    return {
+      ok: false,
+      status: 403,
+      error: "No se pudo verificar el correo de la cuenta.",
+    };
+  }
+
+  let password = "";
+  const headerVal = request.headers.get("x-confirm-password");
+  if (headerVal) {
+    try {
+      password = decodeURIComponent(headerVal);
+    } catch {
+      password = headerVal;
+    }
+  } else {
+    const body = await request.json().catch(() => null);
+    if (body && typeof body.password === "string") {
+      password = body.password;
+    }
+  }
+
+  if (!password) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Debes ingresar tu contraseña para confirmar la eliminación.",
+    };
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return {
+      ok: false,
+      status: 500,
+      error: "Supabase no está configurado en el servidor.",
+    };
+  }
+
+  const verifier = createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await verifier.auth.signInWithPassword({
+    email: user.email,
+    password,
+  });
+
+  if (error || !data.user || data.user.id !== user.id) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Contraseña incorrecta.",
+    };
+  }
+
+  return { ok: true, email: user.email };
 }

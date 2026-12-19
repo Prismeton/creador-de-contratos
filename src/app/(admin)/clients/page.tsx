@@ -14,6 +14,7 @@ import {
   Building,
 } from "lucide-react";
 import type { Client } from "@/types/database";
+import { PasswordConfirmModal } from "@/components/layout/PasswordConfirmModal";
 
 type ContactTab = "client" | "employee";
 
@@ -98,20 +99,25 @@ export default function ClientsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (
-      !confirm(
-        activeTab === "employee"
-          ? "¿Eliminar este colaborador del directorio?"
-          : "¿Eliminar este cliente de la libreta?"
-      )
-    ) {
-      return;
+  const [deleteTarget, setDeleteTarget] = useState<Client | null>(null);
+
+  const handleDelete = (client: Client) => {
+    setDeleteTarget(client);
+  };
+
+  const handleConfirmDelete = async (password: string): Promise<string | null> => {
+    if (!deleteTarget) return null;
+    const res = await fetch(`/api/clients/${deleteTarget.id}`, {
+      method: "DELETE",
+      headers: { "x-confirm-password": encodeURIComponent(password) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return data.error ?? "No se pudo eliminar.";
     }
-    const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setClients((prev) => prev.filter((c) => c.id !== id));
-    }
+    setClients((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+    setDeleteTarget(null);
+    return null;
   };
 
   const clientCount = clients.filter(
@@ -377,7 +383,7 @@ export default function ClientsPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(c.id)}
+                  onClick={() => handleDelete(c)}
                   className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
                   title="Eliminar"
                 >
@@ -388,6 +394,22 @@ export default function ClientsPage() {
           ))}
         </div>
       )}
+
+      <PasswordConfirmModal
+        open={deleteTarget !== null}
+        title={
+          deleteTarget?.custom_variables?._contact_type === "employee"
+            ? "Eliminar colaborador"
+            : "Eliminar cliente"
+        }
+        description={
+          deleteTarget
+            ? `¿Eliminar a "${deleteTarget.name}" del directorio?`
+            : ""
+        }
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

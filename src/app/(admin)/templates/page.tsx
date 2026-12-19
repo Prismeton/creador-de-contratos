@@ -17,6 +17,7 @@ import {
 import type { Template, TipTapDocument } from "@/types/database";
 import { ContractEditor } from "@/components/editor/ContractEditor";
 import { SUPPORTED_COUNTRIES, SUPPORTED_LANGUAGES } from "@/lib/templates/jurisdiction";
+import { PasswordConfirmModal } from "@/components/layout/PasswordConfirmModal";
 
 const EMPTY_DOC: TipTapDocument = {
   type: "doc",
@@ -75,15 +76,25 @@ export default function TemplatesPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("¿Eliminar esta plantilla?")) return;
-    const res = await fetch(`/api/templates/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setTemplates((prev) => prev.filter((t) => t.id !== id));
-    } else {
-      const d = await res.json();
-      alert(d.error ?? "No se pudo eliminar");
+  const [deleteTarget, setDeleteTarget] = useState<Template | null>(null);
+
+  const handleDelete = (template: Template) => {
+    setDeleteTarget(template);
+  };
+
+  const handleConfirmDelete = async (password: string): Promise<string | null> => {
+    if (!deleteTarget) return null;
+    const res = await fetch(`/api/templates/${deleteTarget.id}`, {
+      method: "DELETE",
+      headers: { "x-confirm-password": encodeURIComponent(password) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return data.error ?? "No se pudo eliminar la plantilla.";
     }
+    setTemplates((prev) => prev.filter((t) => t.id !== deleteTarget.id));
+    setDeleteTarget(null);
+    return null;
   };
 
   const handleUseTemplate = async (template: Template) => {
@@ -344,7 +355,7 @@ export default function TemplatesPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(t.id)}
+                    onClick={() => handleDelete(t)}
                     title="Eliminar plantilla"
                     className="rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
                   >
@@ -356,6 +367,18 @@ export default function TemplatesPage() {
           ))}
         </div>
       )}
+
+      <PasswordConfirmModal
+        open={deleteTarget !== null}
+        title="Eliminar plantilla"
+        description={
+          deleteTarget
+            ? `¿Eliminar definitivamente la plantilla "${deleteTarget.name}"?`
+            : ""
+        }
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
