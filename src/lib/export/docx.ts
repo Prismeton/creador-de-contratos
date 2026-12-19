@@ -339,20 +339,30 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         })
       );
     } else if (node.type === "bulletList") {
-      for (const li of node.content ?? []) {
+      const items = node.content ?? [];
+      items.forEach((li, idx) => {
         children.push(
           new Paragraph({
             bullet: { level: 0 },
-            spacing: { before: 0, after: 40, line: LINE_SPACING_135 },
+            spacing: {
+              before: 0,
+              after: idx === items.length - 1 ? 120 : 0,
+              line: LINE_SPACING_135,
+            },
             children: buildTextRuns(extractInlineNodesFromListItem(li), DEFAULT_HALF_PT),
           })
         );
-      }
+      });
     } else if (node.type === "orderedList") {
-      (node.content ?? []).forEach((li, idx) => {
+      const items = node.content ?? [];
+      items.forEach((li, idx) => {
         children.push(
           new Paragraph({
-            spacing: { before: 0, after: 40, line: LINE_SPACING_135 },
+            spacing: {
+              before: 0,
+              after: idx === items.length - 1 ? 120 : 0,
+              line: LINE_SPACING_135,
+            },
             indent: { left: 360 },
             children: [
               new TextRun({

@@ -138,15 +138,18 @@ const styles = StyleSheet.create({
   },
   listItem: {
     flexDirection: "row",
-    marginBottom: 4,
-    paddingLeft: 10,
+    marginBottom: 0,
+    paddingLeft: 8,
   },
   listBullet: {
-    width: 14,
-    fontWeight: "bold",
+    width: 10,
+    fontSize: 10.5,
+    lineHeight: 1.35,
   },
   listContent: {
     flex: 1,
+    fontSize: 10.5,
+    lineHeight: 1.35,
   },
   table: {
     marginVertical: 10,
@@ -260,6 +263,48 @@ function extractPlainText(node: TipTapNode): string {
   return node.content.map(extractPlainText).join("");
 }
 
+function getMaxRunFontSizePt(nodes: TipTapNode[] | undefined, fallbackPt: number): number {
+  if (!nodes || nodes.length === 0) return fallbackPt;
+  let maxPt = fallbackPt;
+  for (const node of nodes) {
+    const fontSizeMark = node.marks?.find((m) => m.type === "fontSize");
+    const raw =
+      typeof fontSizeMark?.attrs?.size === "string"
+        ? parseFloat(fontSizeMark.attrs.size)
+        : NaN;
+    if (Number.isFinite(raw) && raw > 0) {
+      maxPt = Math.max(maxPt, raw * 0.75);
+    }
+  }
+  return maxPt;
+}
+
+function getAllRunsFontSizePt(nodes: TipTapNode[] | undefined): number | null {
+  if (!nodes || nodes.length === 0) return null;
+  let uniform: number | null = null;
+  for (const node of nodes) {
+    if (node.type === "hardBreak") continue;
+    const text = node.text ?? extractPlainText(node);
+    if (!text) continue;
+    const fontSizeMark = node.marks?.find((m) => m.type === "fontSize");
+    const raw =
+      typeof fontSizeMark?.attrs?.size === "string"
+        ? parseFloat(fontSizeMark.attrs.size)
+        : NaN;
+    if (!Number.isFinite(raw) || raw <= 0) return null;
+    const pt = raw * 0.75;
+    if (uniform === null) uniform = pt;
+    else if (Math.abs(uniform - pt) > 0.01) return null;
+  }
+  return uniform;
+}
+
+function isHeadingLikeParagraph(nodes: TipTapNode[] | undefined): boolean {
+  if (!nodes || nodes.length === 0) return false;
+  const maxPt = getMaxRunFontSizePt(nodes, 10.5);
+  return maxPt >= 13;
+}
+
 function getTextDecoration(isUnderline: boolean, isStrike: boolean): "underline" | "line-through" | "underline line-through" | undefined {
   if (isUnderline && isStrike) return "underline line-through";
   if (isUnderline) return "underline";
@@ -357,23 +402,38 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
       case "heading": {
         const level = Number(node.attrs?.level ?? 2);
         if (level === 1) {
+          const maxPt = getMaxRunFontSizePt(node.content, 16.2);
           return (
-            <Text key={idx} style={[styles.h1, { textAlign }]}>
+            <Text
+              key={idx}
+              minPresenceAhead={48}
+              style={[styles.h1, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}
+            >
               {renderTextRuns(node.content, true)}
             </Text>
           );
         }
         if (level === 3) {
+          const maxPt = getMaxRunFontSizePt(node.content, 11.4);
           return (
-            <Text key={idx} style={[styles.h3, { textAlign }]}>
+            <Text
+              key={idx}
+              minPresenceAhead={40}
+              style={[styles.h3, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}
+            >
               {renderTextRuns(node.content, true)}
             </Text>
           );
         }
         clauseCounter += 1;
         const prefix = options.autoClauseNumbers !== false ? `${clauseCounter}. ` : "";
+        const maxPt = getMaxRunFontSizePt(node.content, 12.6);
         return (
-          <Text key={idx} style={[styles.h2, { textAlign }]}>
+          <Text
+            key={idx}
+            minPresenceAhead={44}
+            style={[styles.h2, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}
+          >
             {prefix}
             {renderTextRuns(node.content, true)}
           </Text>
@@ -381,22 +441,53 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
       }
 
       case "paragraph": {
+        const isEmpty =
+          !node.content ||
+          node.content.length === 0 ||
+          extractPlainText(node) === "";
+        if (isEmpty) {
+          return (
+            <View
+              key={idx}
+              style={{ height: 10.5 * 1.35 }}
+            />
+          );
+        }
+        const uniformPt = getAllRunsFontSizePt(node.content);
+        const maxPt = getMaxRunFontSizePt(node.content, 10.5);
+        const basePt = uniformPt ?? maxPt;
+        const keepWithNext = isHeadingLikeParagraph(node.content);
         return (
-          <Text key={idx} style={[styles.paragraph, { textAlign }]}>
-            {renderTextRuns(node.content)}
-          </Text>
+          <View
+            key={idx}
+            minPresenceAhead={keepWithNext ? 48 : undefined}
+          >
+            <Text
+              style={[
+                styles.paragraph,
+                {
+                  textAlign,
+                  fontSize: basePt,
+                  lineHeight: 1.35,
+                },
+              ]}
+            >
+              {renderTextRuns(node.content)}
+            </Text>
+          </View>
         );
       }
 
       case "bulletList":
         return (
-          <View key={idx} style={{ marginBottom: 4 }}>
+          <View key={idx} style={{ marginBottom: 6 }}>
             {node.content?.map((li, liIdx) => {
               const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
+              const maxPt = getMaxRunFontSizePt(inlineNodes, 10.5);
               return (
-                <View key={liIdx} style={styles.listItem}>
-                  <Text style={styles.listBullet}>•</Text>
-                  <Text style={styles.listContent}>{renderTextRuns(inlineNodes)}</Text>
+                <View key={liIdx} style={styles.listItem} wrap={false}>
+                  <Text style={[styles.listBullet, { fontSize: maxPt }]}>•</Text>
+                  <Text style={[styles.listContent, { fontSize: maxPt }]}>{renderTextRuns(inlineNodes)}</Text>
                 </View>
               );
             })}
@@ -405,13 +496,14 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
 
       case "orderedList":
         return (
-          <View key={idx} style={{ marginBottom: 4 }}>
+          <View key={idx} style={{ marginBottom: 6 }}>
             {node.content?.map((li, liIdx) => {
               const inlineNodes = li.content?.find((c) => c.type === "paragraph")?.content ?? li.content;
+              const maxPt = getMaxRunFontSizePt(inlineNodes, 10.5);
               return (
-                <View key={liIdx} style={styles.listItem}>
-                  <Text style={styles.listBullet}>{liIdx + 1}.</Text>
-                  <Text style={styles.listContent}>{renderTextRuns(inlineNodes)}</Text>
+                <View key={liIdx} style={styles.listItem} wrap={false}>
+                  <Text style={[styles.listBullet, { width: 14, fontSize: maxPt }]}>{liIdx + 1}.</Text>
+                  <Text style={[styles.listContent, { fontSize: maxPt }]}>{renderTextRuns(inlineNodes)}</Text>
                 </View>
               );
             })}
