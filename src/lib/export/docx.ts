@@ -39,7 +39,8 @@ interface DocxExportOptions {
 
 const DEFAULT_FONT = "Roboto";
 const DEFAULT_HALF_PT = 21; // 10.5pt = 14px
-const LINE_SPACING_135 = 324; // 240 * 1.35
+const LINE_SPACING_125 = 300; // 240 * 1.25 (headings)
+const LINE_SPACING_135 = 324; // 240 * 1.35 (body)
 
 const NO_CELL_BORDERS = {
   top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
@@ -293,16 +294,16 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 80, after: 60, line: LINE_SPACING_135 },
-            children: buildTextRuns(node.content, 30, true),
+            spacing: { before: 60, after: 48, line: LINE_SPACING_125 },
+            children: buildTextRuns(node.content, 32, true),
           })
         );
       } else if (level === 3) {
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 70, after: 40, line: LINE_SPACING_135 },
-            children: buildTextRuns(node.content, 22, true),
+            spacing: { before: 60, after: 24, line: LINE_SPACING_125 },
+            children: buildTextRuns(node.content, 23, true),
           })
         );
       } else {
@@ -311,7 +312,7 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
         children.push(
           new Paragraph({
             alignment,
-            spacing: { before: 90, after: 45, line: LINE_SPACING_135 },
+            spacing: { before: 84, after: 36, line: LINE_SPACING_125 },
             children: [
               ...(prefix
                 ? [
@@ -319,12 +320,12 @@ export async function generateContractDocxBuffer(options: DocxExportOptions): Pr
                       text: prefix,
                       font: DEFAULT_FONT,
                       bold: true,
-                      size: 24,
+                      size: 25,
                       color: "171717",
                     }),
                   ]
                 : []),
-              ...buildTextRuns(node.content, 24, true),
+              ...buildTextRuns(node.content, 25, true),
             ],
           })
         );

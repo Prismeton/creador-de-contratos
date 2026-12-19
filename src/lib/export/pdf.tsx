@@ -106,28 +106,35 @@ const styles = StyleSheet.create({
     objectFit: "contain",
   },
   h1: {
-    fontSize: 15,
+    fontSize: 16.2,
     fontWeight: "bold",
-    marginTop: 4,
-    marginBottom: 3,
-    color: "#0f172a",
+    marginTop: 3,
+    marginBottom: 2.4,
+    lineHeight: 1.25,
+    color: "#171717",
   },
   h2: {
-    fontSize: 12,
+    fontSize: 12.6,
     fontWeight: "bold",
-    marginTop: 5,
-    marginBottom: 2,
-    color: "#0f172a",
+    marginTop: 4.2,
+    marginBottom: 1.8,
+    lineHeight: 1.25,
+    color: "#171717",
   },
   h3: {
-    fontSize: 11,
+    fontSize: 11.4,
     fontWeight: "bold",
-    marginTop: 4,
-    marginBottom: 2,
-    color: "#1e293b",
+    marginTop: 3,
+    marginBottom: 1.2,
+    lineHeight: 1.25,
+    color: "#171717",
   },
   paragraph: {
+    fontSize: 10.5,
+    marginTop: 0,
     marginBottom: 0,
+    lineHeight: 1.35,
+    color: "#171717",
   },
   listItem: {
     flexDirection: "row",
@@ -153,10 +160,13 @@ const styles = StyleSheet.create({
   },
   tableCell: {
     flex: 1,
-    padding: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 9,
     borderRightWidth: 1,
     borderRightColor: "#cbd5e1",
-    fontSize: 9.5,
+    fontSize: 10.5,
+    lineHeight: 1.35,
+    color: "#171717",
   },
   tableHeader: {
     backgroundColor: "#f8fafc",
@@ -250,23 +260,14 @@ function extractPlainText(node: TipTapNode): string {
   return node.content.map(extractPlainText).join("");
 }
 
-function getMaxRunFontSizePt(nodes: TipTapNode[] | undefined, fallbackPt: number): number {
-  if (!nodes || nodes.length === 0) return fallbackPt;
-  let maxPt = fallbackPt;
-  for (const node of nodes) {
-    const fontSizeMark = node.marks?.find((m) => m.type === "fontSize");
-    const raw =
-      typeof fontSizeMark?.attrs?.size === "string"
-        ? parseFloat(fontSizeMark.attrs.size)
-        : NaN;
-    if (Number.isFinite(raw) && raw > 0) {
-      maxPt = Math.max(maxPt, raw * 0.75);
-    }
-  }
-  return maxPt;
+function getTextDecoration(isUnderline: boolean, isStrike: boolean): "underline" | "line-through" | "underline line-through" | undefined {
+  if (isUnderline && isStrike) return "underline line-through";
+  if (isUnderline) return "underline";
+  if (isStrike) return "line-through";
+  return undefined;
 }
 
-function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
+function renderTextRuns(nodes: TipTapNode[] | undefined, forceBold = false): React.ReactNode {
   if (!nodes || nodes.length === 0) return "\u00A0";
   return nodes.map((node, idx) => {
     if (node.type === "hardBreak") {
@@ -274,9 +275,11 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
     }
     const text = node.text ?? extractPlainText(node);
     const marks = node.marks ?? [];
-    const isBold = marks.some((m) => m.type === "bold");
+    const isBold = forceBold || marks.some((m) => m.type === "bold");
     const isItalic = marks.some((m) => m.type === "italic");
     const isUnderline = marks.some((m) => m.type === "underline");
+    const isStrike = marks.some((m) => m.type === "strike");
+    const textDecoration = getTextDecoration(isUnderline, isStrike);
     const fontSizeMark = marks.find((m) => m.type === "fontSize");
     const rawSize = typeof fontSizeMark?.attrs?.size === "string" ? parseFloat(fontSizeMark.attrs.size) : NaN;
     const fontSizePt = Number.isFinite(rawSize) && rawSize > 0 ? rawSize * 0.75 : undefined;
@@ -290,7 +293,7 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
             fontWeight: isBold ? "bold" : "normal",
             fontStyle: isItalic ? "italic" : "normal",
             fontSize: fontSizePt,
-            textDecoration: isUnderline ? "underline" : undefined,
+            textDecoration,
           }}
         >
           {text}
@@ -313,7 +316,7 @@ function renderTextRuns(nodes: TipTapNode[] | undefined): React.ReactNode {
         style={{
           fontFamily,
           fontSize: fontSizePt,
-          textDecoration: isUnderline ? "underline" : undefined,
+          textDecoration,
         }}
       >
         {text}
@@ -340,10 +343,10 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
   const resolved = substituteVariablesInTipTap(options.content, options.variables);
   const borderColor =
     options.theme === "prismeton"
-      ? options.accentColor ?? "#2563eb"
+      ? options.accentColor ?? "#171717"
       : options.theme === "modern"
-      ? "#0284c7"
-      : "#0f172a";
+      ? "#262626"
+      : "#171717";
 
   let clauseCounter = 0;
 
@@ -354,36 +357,32 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
       case "heading": {
         const level = Number(node.attrs?.level ?? 2);
         if (level === 1) {
-          const maxPt = getMaxRunFontSizePt(node.content, 15);
           return (
-            <Text key={idx} style={[styles.h1, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
-              {renderTextRuns(node.content)}
+            <Text key={idx} style={[styles.h1, { textAlign }]}>
+              {renderTextRuns(node.content, true)}
             </Text>
           );
         }
         if (level === 3) {
-          const maxPt = getMaxRunFontSizePt(node.content, 11);
           return (
-            <Text key={idx} style={[styles.h3, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
-              {renderTextRuns(node.content)}
+            <Text key={idx} style={[styles.h3, { textAlign }]}>
+              {renderTextRuns(node.content, true)}
             </Text>
           );
         }
         clauseCounter += 1;
         const prefix = options.autoClauseNumbers !== false ? `${clauseCounter}. ` : "";
-        const maxPt = getMaxRunFontSizePt(node.content, 12);
         return (
-          <Text key={idx} style={[styles.h2, { textAlign, fontSize: maxPt, lineHeight: 1.25 }]}>
+          <Text key={idx} style={[styles.h2, { textAlign }]}>
             {prefix}
-            {renderTextRuns(node.content)}
+            {renderTextRuns(node.content, true)}
           </Text>
         );
       }
 
       case "paragraph": {
-        const maxPt = getMaxRunFontSizePt(node.content, 10.5);
         return (
-          <Text key={idx} style={[styles.paragraph, { textAlign, fontSize: maxPt, lineHeight: 1.35 }]}>
+          <Text key={idx} style={[styles.paragraph, { textAlign }]}>
             {renderTextRuns(node.content)}
           </Text>
         );
@@ -444,17 +443,22 @@ export async function generateContractPdfBuffer(options: PdfExportOptions): Prom
           <View key={idx} style={styles.table}>
             {node.content?.map((row, rIdx) => (
               <View key={rIdx} style={styles.tableRow}>
-                {row.content?.map((cell, cIdx) => (
-                  <Text
-                    key={cIdx}
-                    style={[
-                      styles.tableCell,
-                      cell.type === "tableHeader" ? styles.tableHeader : {},
-                    ]}
-                  >
-                    {extractPlainText(cell)}
-                  </Text>
-                ))}
+                {row.content?.map((cell, cIdx) => {
+                  const inlineNodes =
+                    cell.content?.find((c) => c.type === "paragraph")?.content ?? cell.content;
+                  const isHeader = cell.type === "tableHeader";
+                  return (
+                    <Text
+                      key={cIdx}
+                      style={[
+                        styles.tableCell,
+                        isHeader ? styles.tableHeader : {},
+                      ]}
+                    >
+                      {renderTextRuns(inlineNodes, isHeader)}
+                    </Text>
+                  );
+                })}
               </View>
             ))}
           </View>
