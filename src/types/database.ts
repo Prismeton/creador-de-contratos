@@ -162,3 +162,37 @@ export interface ContractSignature {
 
 export const LEGAL_NOTICE_TEXT =
   "Este documento fue generado con una herramienta automatizada y no sustituye la asesoría de un abogado.";
+
+export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue" | "cancelled";
+
+export interface InvoiceItem {
+  description: string;
+  quantity: number;
+  unit_price: number;
+}
+
+export interface Invoice {
+  id: string;
+  invoice_number: string;
+  status: InvoiceStatus;
+  client_id: string | null;
+  client_name: string;
+  client_company: string;
+  client_email: string;
+  client_tax_id: string;
+  client_address: string;
+  currency: string;
+  issue_date: string;
+  due_date: string | null;
+  items: InvoiceItem[];
+  subtotal: number;
+  tax_rate: number;
+  tax_amount: number;
+  discount_amount: number;
+  total: number;
+  notes: string;
+  payment_details: string;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

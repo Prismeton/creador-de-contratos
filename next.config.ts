@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     "/api/contracts/[id]/admin-sign": ["./public/fonts/**/*"],
     "/api/contracts/[id]/send-pdf": ["./public/fonts/**/*"],
     "/api/sign/[token]": ["./public/fonts/**/*"],
+    "/api/invoices/[id]/export/pdf": ["./public/fonts/**/*"],
+    "/api/invoices/[id]/send": ["./public/fonts/**/*"],
   },
   turbopack: {
     rules: {

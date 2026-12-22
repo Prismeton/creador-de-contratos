@@ -11,6 +11,7 @@ truncate table
   public.signing_links,
   public.contract_versions,
   public.contracts,
+  public.invoices,
   public.folders,
   public.templates,
   public.clients,

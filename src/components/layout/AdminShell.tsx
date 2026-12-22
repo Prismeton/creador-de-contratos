@@ -8,6 +8,7 @@ import {
   Settings,
   Users,
   LayoutTemplate,
+  Receipt,
   Sun,
   Moon,
   LogOut,
@@ -25,6 +26,7 @@ interface AdminShellProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Documentos", icon: FileText, exact: true },
+  { href: "/invoices", label: "Facturas", icon: Receipt },
   { href: "/templates", label: "Plantillas", icon: LayoutTemplate },
   { href: "/clients", label: "Clientes y Equipo", icon: Users },
   { href: "/profile", label: "Perfil", icon: Building2 },
