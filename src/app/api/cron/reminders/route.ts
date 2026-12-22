@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/resend";
 import { evaluateSigningLinkReminder } from "@/lib/cron/reminders";
+import { getAppBaseUrl } from "@/lib/url/app-url";
 
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET?.trim();
@@ -25,8 +26,7 @@ export async function GET(request: Request) {
     const reminderDays = profile?.default_reminder_days ?? 3;
     const companyName = profile?.legal_name || "Prismeton";
     const adminEmail = process.env.ADMIN_EMAIL?.trim() || profile?.email?.trim();
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "http://localhost:3000";
+    const appUrl = getAppBaseUrl(request);
 
     const { data: links } = await supabase
       .from("signing_links")

@@ -8,6 +8,7 @@ import {
   validateSigningLinkRecord,
 } from "@/lib/security/audit";
 import { sendEmail } from "@/lib/email/resend";
+import { getAppBaseUrl } from "@/lib/url/app-url";
 
 const clientSignSchema = z.object({
   signerName: z.string().min(2, "Ingresa tu nombre completo").max(200),
@@ -260,8 +261,7 @@ export async function POST(
 
     const adminEmail = process.env.ADMIN_EMAIL?.trim() || profile?.email?.trim();
     if (adminEmail) {
-      const appUrl =
-        process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "http://localhost:3000";
+      const appUrl = getAppBaseUrl(request);
       await sendEmail({
         to: adminEmail,
         subject: `Cliente firmó el contrato: ${contract.title}`,

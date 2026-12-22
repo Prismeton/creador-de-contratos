@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { generateSigningToken } from "@/lib/security/hash";
 import { sendEmail } from "@/lib/email/resend";
 import { getSignatureMode } from "@/lib/documents/folders";
+import { getAppBaseUrl } from "@/lib/url/app-url";
 
 const sendSchema = z.object({
   recipientEmail: z.string().email("Correo de cliente inválido"),
@@ -98,8 +99,7 @@ export async function POST(
       note: `Enlace enviado a ${parsed.data.recipientEmail.trim()} (expira en ${days} días)`,
     });
 
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "http://localhost:3000";
+    const appUrl = getAppBaseUrl(request);
     const signingUrl = `${appUrl}/sign/${rawToken}`;
     const companyName = profile?.legal_name || "Prismeton";
 

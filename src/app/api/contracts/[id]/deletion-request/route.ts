@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateSigningToken } from "@/lib/security/hash";
 import { sendEmail } from "@/lib/email/resend";
+import { getAppBaseUrl } from "@/lib/url/app-url";
 
 const createRequestSchema = z.object({
   reason: z.string().max(500).optional(),
@@ -99,8 +100,7 @@ export async function POST(
       .maybeSingle();
 
     const companyName = profile?.legal_name || "Prismeton";
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "http://localhost:3000";
+    const appUrl = getAppBaseUrl(request);
     const batchId = crypto.randomUUID();
     const reason = parsed.data.reason?.trim() || "";
 
