@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateSigningLinkReminder } from "@/app/api/cron/reminders/route";
+import { evaluateSigningLinkReminder } from "@/lib/cron/reminders";
 import { computeContractHash } from "@/lib/security/hash";
 import { DEFAULT_OPTIONAL_SECTIONS, type TipTapDocument } from "@/types/database";
 
